@@ -3,7 +3,7 @@ user_id INTEGER PRIMARY KEY AUTOINCREMENT,
 name TEXT NOT NULL,
 email TEXT NOT NULL UNIQUE,
 password_hash TEXT NOT NULL,
-role TEXT NOT NULL CHECK(role in ('STUDENT', 'ORGANIZER ')),
+role TEXT NOT NULL CHECK(role in ('STUDENT', 'ORGANIZER')),
 created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
 
@@ -15,7 +15,7 @@ date TEXT NOT NULL,
 location TEXT,
 organizer_id INT NOT NULL,
 capacity INT NOT NULL CHECK(capacity>=1) ,
-category TEXT NOT NULL CHECK(category IN ('Academic','Career','Social','Sports','Arts_Culture','Technology')),
+category TEXT NOT NULL CHECK(category IN ('ACADEMIC','CAREER','SOCIAL','SPORTS','ARTS_CULTURE','TECHNOLOGY')),
 status TEXT NOT NULL DEFAULT 'ACTIVE' CHECK(status IN ('ACTIVE','CANCELED','COMPLETED')),    
 FOREIGN KEY (organizer_id) REFERENCES users(user_id)
 );
