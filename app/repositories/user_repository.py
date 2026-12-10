@@ -17,10 +17,10 @@ class UserRepository(BaseRepository):
             (email,), conn=conn, fetch="one")
         return self._row_to_model(row)
 
-    def insert(self, name, email, password_hash, role, conn=None):
+    def insert(self, user, conn=None):
         result = self._execute(
             "INSERT INTO users (name, email, password_hash, role) "
             "VALUES (?, ?, ?, ?)",
-            (name, email, password_hash, to_db(role)),
+            (user.name, user.email, user.password_hash, to_db(user.role)),
             conn=conn, fetch="write")
         return result.lastrowid

@@ -27,12 +27,12 @@ class Category(str, Enum):
 
 @dataclass
 class User:
-    user_id: int
     name: str
     email: str
     password_hash: str
     role: Role
-    created_at: Optional[str] = None
+    user_id: Optional[int] = None
+    created_at: Optional[int] = None
 
     @classmethod
     def from_row(cls, row):
@@ -57,15 +57,15 @@ class User:
 
 @dataclass
 class Event:
-    event_id: int
     title: str
     description: str
     category: Category
     date: str
     location: str
     capacity: int
-    status: EventStatus
     organizer_id: int
+    status: EventStatus = EventStatus.ACTIVE
+    event_id: Optional[int] = None
     registration_count: int = 0
 
     @classmethod
@@ -104,9 +104,9 @@ class Event:
 
 @dataclass
 class Registration:
-    registration_id: int
     user_id: int
     event_id: int
+    registration_id: Optional[int] = None
     registration_time: Optional[str] = None
 
     @classmethod
