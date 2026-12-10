@@ -98,6 +98,9 @@ class Event:
     def is_active(self):
         return self.status == EventStatus.ACTIVE
 
+    def cancel(self):
+        self.status = EventStatus.CANCELED
+
 
 @dataclass
 class Registration:

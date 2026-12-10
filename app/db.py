@@ -5,7 +5,7 @@ from pathlib import Path
 
 
 class Database:
-    def __init__(self, path):
+    def __init__(self, path="instance/evently.db"):
         self.path = path
         klasor = os.path.dirname(path)
         if klasor:

@@ -17,10 +17,15 @@ class RegistrationRepository(BaseRepository):
             (event_id,), conn=conn, fetch="one")
         return row["total"]
 
-    def insert(self, user_id, event_id, conn=None):
-        result = self._execute(
-            "INSERT INTO registrations (user_id, event_id) VALUES (?, ?)",
-            (user_id, event_id), conn=conn, fetch="write")
+    def insert(self, user_id, event_id, ts=None, conn=None):
+        if ts is None:
+            sql = "INSERT INTO registrations (user_id, event_id) VALUES (?, ?)"
+            params = (user_id, event_id)
+        else:
+            sql = ("INSERT INTO registrations "
+                   "(user_id, event_id, registration_time) VALUES (?, ?, ?)")
+            params = (user_id, event_id, ts)
+        result = self._execute(sql, params, conn=conn, fetch="write")
         return result.lastrowid
 
     def find_by_id(self, registration_id, conn=None):
