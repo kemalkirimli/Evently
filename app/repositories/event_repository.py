@@ -1,5 +1,7 @@
 from app.models import Event
 from app.repositories.base import BaseRepository, to_db
+from datetime import date as date_cls
+
 
 _SELECT = (
     "SELECT e.*, COUNT(r.registration_id) AS registration_count "
@@ -21,8 +23,8 @@ class EventRepository(BaseRepository):
     def search(self, keyword=None, category=None, date=None, conn=None):
         # SQL'e sadece sabit parçalar eklenir, kullanıcı girdisi
         # her zaman ? ile parametre olarak geçer.
-        conditions = ["e.status = 'ACTIVE'"]
-        params = []
+        conditions = ["e.status = 'ACTIVE'", "e.date>=?"]
+        params = [date_cls.today().isoformat()]
         if keyword:
             conditions.append("(e.title LIKE ? OR e.description LIKE ?)")
             like = "%" + keyword + "%"
