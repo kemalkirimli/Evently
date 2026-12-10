@@ -47,24 +47,23 @@ class EventRepository(BaseRepository):
             (organizer_id,), conn=conn)
         return [self._row_to_model(row) for row in rows]
 
-    def insert(self, title, description, category, date, location,
-               capacity, organizer_id, status="ACTIVE", conn=None):
+    def insert(self, event, conn=None):
         result = self._execute(
             "INSERT INTO events (title, description, category, date, "
             "location, capacity, status, organizer_id) "
             "VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
-            (title, description, to_db(category), date, location,
-             capacity, to_db(status), organizer_id),
+            (event.title, event.description, to_db(event.category),
+             event.date, event.location,
+             event.capacity, to_db(event.status), event.organizer_id),
             conn=conn, fetch="write")
         return result.lastrowid
 
-    def update(self, event_id, title, description, category, date,
-               location, capacity, conn=None):
+    def update(self, event, conn=None):
         result = self._execute(
             "UPDATE events SET title = ?, description = ?, category = ?, "
             "date = ?, location = ?, capacity = ? WHERE event_id = ?",
-            (title, description, to_db(category), date, location,
-             capacity, event_id),
+            (event.title, event.description, to_db(event.category),
+             event.date, event.location, event.capacity, event.event_id),
             conn=conn, fetch="write")
         return result.rowcount > 0
 

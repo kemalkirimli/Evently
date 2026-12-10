@@ -1,5 +1,6 @@
 from datetime import date, timedelta
 from pathlib import Path
+from app.models import Category, Event, Role, User
 
 from werkzeug.security import generate_password_hash
 
@@ -55,20 +56,26 @@ def seed():
 
     password_hash = generate_password_hash(DEMO_PASSWORD)
 
-    organızer_ids = []
+    org_ids = []
 
     for name, email in ORGANIZERS:
-        organızer_ids.append(
-            users.insert(name, email, password_hash, "ORGANIZER"))
+        user = User(name=name, email=email,
+                    password_hash=password_hash, role=Role.ORGANIZER)
+        org_ids.append(users.insert(user))
 
     for name, email in STUDENTS:
-        users.insert(name, email, password_hash, "STUDENT")
+        user = User(name=name, email=email,
+                    password_hash=password_hash, role=Role.STUDENT)
+        users.insert(user)
 
     for (title, description, category, days,
          hour, location, capacity, organizer_index) in EVENTS:
         day = (date.today() + timedelta(days=days)).isoformat()
-        events.insert(title, description, category, f"{day} {hour}",
-                      location, capacity, organızer_ids[organizer_index])
+        event = Event(title=title, description=description,
+                      category=Category(category), date=f"{day} {hour}",
+                      location=location, capacity=capacity,
+                      organizer_id=org_ids[organizer_index])
+        events.insert(event)
 
 
 if __name__ == "__main__":
