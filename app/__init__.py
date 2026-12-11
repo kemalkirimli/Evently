@@ -3,6 +3,7 @@ import os
 from flask import Flask
 
 from .config import Config
+from .errors import register_error_handlers
 
 
 def create_app(config=Config):
@@ -27,8 +28,3 @@ def register_blueprints(app):
     app.register_blueprint(events_bp)
     app.register_blueprint(registrations_bp)
     app.register_blueprint(dashboard_bp)
-
-
-def register_error_handlers(app):
-    # Yunus: errors.py hazir olunca EventlyError handler buraya baglanir.
-    pass
