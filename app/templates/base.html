@@ -7,11 +7,13 @@
     <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
 </head>
 <body>
+    <a href="#main" class="skip-link">İçeriğe geç</a>
+
     {# Route henuz yoksa link gosterilmez, boylece url_for hata vermez. #}
     {% macro nav_link(endpoint, label) %}
         {% if has_endpoint(endpoint) %}
             <a href="{{ url_for(endpoint) }}"
-               class="nav-link{% if request.endpoint == endpoint %} is-active{% endif %}">{{ label }}</a>
+               class="nav-link"{% if request.endpoint == endpoint %} aria-current="page"{% endif %}>{{ label }}</a>
         {% endif %}
     {% endmacro %}
 
@@ -26,12 +28,13 @@
         </div>
     </header>
 
-    <main class="container main">
+    <main id="main" class="container main" tabindex="-1">
         {% with messages = get_flashed_messages(with_categories=true) %}
             {% if messages %}
                 <div class="flashes">
                     {% for category, message in messages %}
-                        <div class="flash flash-{{ 'danger' if category in ['error', 'danger'] else category }}" role="alert">
+                        {% set kind = 'danger' if category in ['error', 'danger'] else ('success' if category == 'success' else 'info') %}
+                        <div class="flash flash-{{ kind }}" role="{{ 'alert' if kind == 'danger' else 'status' }}">
                             <span>{{ message }}</span>
                             <button type="button" class="flash-close" aria-label="Mesajı kapat"
                                     onclick="this.parentElement.remove()">&times;</button>
