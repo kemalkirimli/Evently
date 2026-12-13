@@ -151,6 +151,7 @@ textarea:focus-visible {
 
 .nav-link[aria-current="page"] {
     color: var(--color-accent-on-dark);
+    border-radius: var(--radius) var(--radius) 0 0;
     box-shadow: inset 0 -2px 0 var(--color-accent-on-dark);
 }
 
@@ -174,7 +175,8 @@ textarea:focus-visible {
     justify-content: space-between;
     align-items: center;
     gap: var(--space-3);
-    padding: var(--space-2) var(--space-3);
+    /* Kapatma butonu 44px oldugu icin dikey bosluk az tutuldu */
+    padding: var(--space-1) var(--space-1) var(--space-1) var(--space-3);
     border: 1px solid var(--color-border);
     border-left-width: 4px;
     border-radius: var(--radius);
