@@ -15,6 +15,8 @@ def create_app(config=Config):
 
     register_blueprints(app)
     register_error_handlers(app)
+    # Henuz yazilmamis route'lar menude hata vermesin diye
+    app.jinja_env.globals["has_endpoint"] = lambda name: name in app.view_functions
     return app
 
 
