@@ -7,7 +7,7 @@ from app.services.auth_service import AuthService
 
 @pytest.fixture
 def page(app):
-    # Ana sayfa henuz base.html kullanmiyor, navbar'i test etmek icin bos bir sayfa
+    # Ana sayfa henuz base.html kullanmiyor, navbar icin bos bir sayfa
     app.add_url_rule(
         "/_navbar", "navbar_page",
         lambda: render_template_string("{% extends 'base.html' %}"),
