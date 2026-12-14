@@ -1,0 +1,25 @@
+{% extends 'base.html' %}
+{% from '_form.html' import field %}
+
+{% block title %}Giriş · {% endblock %}
+
+{% block content %}
+<section class="form-card">
+    <h1>Giriş yap</h1>
+
+    <form method="post" action="{{ url_for('auth.login') }}" class="form">
+        {% if next_url %}
+            <input type="hidden" name="next" value="{{ next_url }}">
+        {% endif %}
+
+        {{ field('email', 'E-posta', type='email', value=form_data.get('email', ''), autocomplete='email') }}
+        {{ field('password', 'Şifre', type='password', autocomplete='current-password') }}
+
+        <button type="submit" class="btn btn-primary">Giriş yap</button>
+    </form>
+
+    <p class="form-footer">
+        Hesabın yok mu? <a href="{{ url_for('auth.register') }}">Kayıt ol</a>
+    </p>
+</section>
+{% endblock %}

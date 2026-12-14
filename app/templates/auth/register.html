@@ -1,0 +1,41 @@
+{% extends 'base.html' %}
+{% from '_form.html' import field %}
+
+{% block title %}Kayıt · {% endblock %}
+
+{% block content %}
+<section class="form-card">
+    <h1>Kayıt ol</h1>
+
+    <form method="post" action="{{ url_for('auth.register') }}" class="form">
+        {{ field('name', 'Ad soyad', value=form_data.get('name', ''), error=errors.get('name'), autocomplete='name') }}
+        {{ field('email', 'E-posta', type='email', value=form_data.get('email', ''), error=errors.get('email'), autocomplete='email') }}
+        {{ field('password', 'Şifre', type='password', error=errors.get('password'), autocomplete='new-password', minlength=8) }}
+
+        {% set role = form_data.get('role', '') | upper %}
+        <fieldset class="field"
+                  {%- if errors.get('role') %} aria-describedby="role-error"{% endif %}>
+            <legend>Hesap türü <span class="required" aria-hidden="true">*</span></legend>
+            <label class="choice">
+                <input type="radio" name="role" value="STUDENT" required {% if role == 'STUDENT' %}checked{% endif %}>
+                Öğrenci
+            </label>
+            <label class="choice">
+                <input type="radio" name="role" value="ORGANIZER" {% if role == 'ORGANIZER' %}checked{% endif %}>
+                Organizatör
+            </label>
+            {% if errors.get('role') %}
+                <p id="role-error" class="field-error">{{ errors.get('role') }}</p>
+            {% endif %}
+        </fieldset>
+
+        <p class="form-hint muted"><span class="required">*</span> Zorunlu alan. Şifre en az 8 karakter olmalı.</p>
+
+        <button type="submit" class="btn btn-primary">Kayıt ol</button>
+    </form>
+
+    <p class="form-footer">
+        Zaten hesabın var mı? <a href="{{ url_for('auth.login') }}">Giriş yap</a>
+    </p>
+</section>
+{% endblock %}
