@@ -17,24 +17,35 @@ def db(app):
 
 
 @pytest.fixture
-def users(db):
-    auth = AuthService(UserRepository(db))
-    return {
-        "organizer": auth.register_user(
-            "Eda Polat", "eda@test.com", "password123", "ORGANIZER"
-        ),
-        "student": auth.register_user(
-            "Ali Veli", "ali@test.com", "password123", "STUDENT"
-        ),
-    }
+def organizer(db):
+    return AuthService(UserRepository(db)).register_user(
+        "Eda Polat", "eda@test.com", "password123", "ORGANIZER"
+    )
 
 
-def add_event(db, organizer, title="Python Atolyesi", capacity=30, **extra):
+@pytest.fixture
+def student(db):
+    return AuthService(UserRepository(db)).register_user(
+        "Ali Veli", "ali@test.com", "password123", "STUDENT"
+    )
+
+
+@pytest.fixture
+def register_route(app):
+    # Kayit route'u (#15) henuz yok, butonun gorunmesi icin gecici bir route
+    app.add_url_rule(
+        "/events/<int:event_id>/register", "registrations.register",
+        lambda event_id: "", methods=["POST"],
+    )
+
+
+def add_event(db, organizer, title="Python Atolyesi", capacity=30,
+              description="Temel Python egitimi."):
     event = Event(
         title=title,
-        description=extra.get("description", "Temel Python egitimi."),
-        category=extra.get("category", Category.TECHNOLOGY),
-        date=extra.get("date", f"{NEXT_WEEK} 14:00"),
+        description=description,
+        category=Category.TECHNOLOGY,
+        date=f"{NEXT_WEEK} 14:00",
         location="B Blok 101",
         capacity=capacity,
         organizer_id=organizer.user_id,
@@ -49,8 +60,12 @@ def log_in(client, user):
         sess["role"] = user.role.value
 
 
-def test_listing_shows_event_card(db, users, client):
-    add_event(db, users["organizer"])
+def register_form(event):
+    return f'action="/events/{event.event_id}/register"'
+
+
+def test_listing_shows_event_card(db, organizer, client):
+    add_event(db, organizer)
     html = client.get("/").get_data(as_text=True)
 
     assert "Python Atolyesi" in html
@@ -70,9 +85,9 @@ def test_listing_keeps_search_values(client):
     assert f'value="{NEXT_WEEK}"' in html
 
 
-def test_listing_filters_by_keyword(db, users, client):
-    add_event(db, users["organizer"], title="Python Atolyesi")
-    add_event(db, users["organizer"], title="Futbol Turnuvasi")
+def test_listing_filters_by_keyword(db, organizer, client):
+    add_event(db, organizer, title="Python Atolyesi")
+    add_event(db, organizer, title="Futbol Turnuvasi")
     html = client.get("/?q=futbol").get_data(as_text=True)
 
     assert "Futbol Turnuvasi" in html
@@ -86,16 +101,16 @@ def test_listing_without_results_shows_message(client):
     assert "Filtreleri temizle" in html
 
 
-def test_listing_has_one_primary_button(db, users, client):
-    add_event(db, users["organizer"])
-    add_event(db, users["organizer"], title="Kariyer Gunu")
+def test_listing_has_one_primary_button(db, organizer, client):
+    add_event(db, organizer)
+    add_event(db, organizer, title="Kariyer Gunu")
     html = client.get("/").get_data(as_text=True)
 
     assert html.count("btn-primary") == 1
 
 
-def test_detail_shows_event_info(db, users, client):
-    event = add_event(db, users["organizer"], description="Satir 1")
+def test_detail_shows_event_info(db, organizer, client):
+    event = add_event(db, organizer, description="Satir 1")
     html = client.get(f"/events/{event.event_id}").get_data(as_text=True)
 
     assert "Satir 1" in html
@@ -104,10 +119,8 @@ def test_detail_shows_event_info(db, users, client):
     assert "Aktif" in html
 
 
-def test_detail_escapes_user_content(db, users, client):
-    event = add_event(
-        db, users["organizer"], description="<script>alert(1)</script>"
-    )
+def test_detail_escapes_user_content(db, organizer, client):
+    event = add_event(db, organizer, description="<script>alert(1)</script>")
     html = client.get(f"/events/{event.event_id}").get_data(as_text=True)
 
     assert "<script>alert(1)</script>" not in html
@@ -119,49 +132,42 @@ def test_missing_event_redirects_with_message(client):
     assert "Event not found." in response.get_data(as_text=True)
 
 
-def test_guest_sees_login_link_on_detail(db, users, client):
-    event = add_event(db, users["organizer"])
+def test_guest_sees_login_link_on_detail(db, organizer, client):
+    event = add_event(db, organizer)
     html = client.get(f"/events/{event.event_id}").get_data(as_text=True)
 
     assert "Kayıt olmak için giriş yap" in html
     assert f"next=/events/{event.event_id}" in html
 
 
-@pytest.fixture
-def register_route(app):
-    # Kayit route'u (#15) henuz yok, butonun gorunmesi icin gecici bir route
-    app.add_url_rule(
-        "/events/<int:event_id>/register", "registrations.register",
-        lambda event_id: "", methods=["POST"],
-    )
-
-
-def test_student_sees_register_button(db, users, client, register_route):
-    event = add_event(db, users["organizer"])
-    log_in(client, users["student"])
+def test_student_sees_register_button(
+    db, organizer, student, client, register_route
+):
+    event = add_event(db, organizer)
+    log_in(client, student)
     html = client.get(f"/events/{event.event_id}").get_data(as_text=True)
 
-    assert f'action="/events/{event.event_id}/register"' in html
+    assert register_form(event) in html
 
 
 def test_organizer_does_not_see_register_button(
-    db, users, client, register_route
+    db, organizer, client, register_route
 ):
-    event = add_event(db, users["organizer"])
-    log_in(client, users["organizer"])
+    event = add_event(db, organizer)
+    log_in(client, organizer)
     html = client.get(f"/events/{event.event_id}").get_data(as_text=True)
 
-    assert "/register" not in html.split("<main")[1]
+    assert register_form(event) not in html
 
 
-def test_full_event_hides_register_button(db, users, client, register_route):
-    event = add_event(db, users["organizer"], capacity=1)
-    RegistrationRepository(db).insert(
-        users["student"].user_id, event.event_id
-    )
-    log_in(client, users["student"])
+def test_full_event_hides_register_button(
+    db, organizer, student, client, register_route
+):
+    event = add_event(db, organizer, capacity=1)
+    RegistrationRepository(db).insert(student.user_id, event.event_id)
+    log_in(client, student)
     html = client.get(f"/events/{event.event_id}").get_data(as_text=True)
 
     assert "Dolu" in html
     assert "boş yer kalmadı" in html
-    assert f'action="/events/{event.event_id}/register"' not in html
+    assert register_form(event) not in html
