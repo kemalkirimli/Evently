@@ -1,3 +1,5 @@
+import re
+
 from app.repositories.user_repository import UserRepository
 from app.services.auth_service import AuthService
 
@@ -67,8 +69,10 @@ def test_register_keeps_selected_role(client):
     )
     html = response.get_data(as_text=True)
 
-    assert 'value="ORGANIZER" checked' in html
-    assert 'value="STUDENT" required checked' not in html
+    student = re.search(r'<input[^>]*value="STUDENT"[^>]*>', html).group(0)
+    organizer = re.search(r'<input[^>]*value="ORGANIZER"[^>]*>', html).group(0)
+    assert "checked" in organizer
+    assert "checked" not in student
 
 
 def test_register_success_redirects_to_login(client):
