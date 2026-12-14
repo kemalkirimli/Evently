@@ -4,8 +4,10 @@ from datetime import date as date_cls
 
 
 _SELECT = (
-    "SELECT e.*, COUNT(r.registration_id) AS registration_count "
+    "SELECT e.*, COUNT(r.registration_id) AS registration_count, "
+    "u.name AS organizer_name "
     "FROM events e "
+    "JOIN users u ON u.user_id = e.organizer_id "
     "LEFT JOIN registrations r ON r.event_id = e.event_id "
 )
 _GROUP = "GROUP BY e.event_id "
