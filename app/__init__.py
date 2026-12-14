@@ -3,6 +3,7 @@ import os
 from flask import Flask
 
 from .config import Config
+from .db import Database
 from .errors import register_error_handlers
 
 
@@ -12,6 +13,10 @@ def create_app(config=Config):
     if not app.config.get("DATABASE"):
         app.config["DATABASE"] = os.path.join(app.instance_path, "evently.db")
     os.makedirs(app.instance_path, exist_ok=True)
+
+    database = Database(app.config["DATABASE"])
+    database.init_schema()
+    app.extensions["evently_db"] = database
 
     register_blueprints(app)
     register_error_handlers(app)
