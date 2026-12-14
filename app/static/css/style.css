@@ -135,14 +135,29 @@ textarea:focus-visible {
 .nav {
     display: flex;
     flex-wrap: wrap;
+    align-items: center;
     gap: var(--space-1);
 }
 
 .nav-link {
     padding: var(--space-2) var(--space-3);
+    border: 0;
     border-radius: var(--radius);
+    background: none;
+    font: inherit;
     color: var(--color-on-dark);
     text-decoration: none;
+    cursor: pointer;
+}
+
+.nav-form {
+    margin: 0;
+}
+
+.nav-user {
+    padding: var(--space-2) var(--space-3);
+    font-size: var(--size-small);
+    color: var(--color-border);
 }
 
 .nav-link:hover {

@@ -22,8 +22,21 @@
             <a href="{{ url_for('events.index') }}" class="logo">Event<span>ly</span></a>
             <nav class="nav" aria-label="Ana menü">
                 {{ nav_link('events.index', 'Etkinlikler') }}
-                {{ nav_link('auth.login', 'Giriş') }}
-                {{ nav_link('auth.register', 'Kayıt') }}
+                {% if current_user %}
+                    {% if current_user.is_organizer() %}
+                        {{ nav_link('dashboard.organizer', 'Panelim') }}
+                    {% else %}
+                        {{ nav_link('dashboard.student', 'Kayıtlarım') }}
+                    {% endif %}
+                    <span class="nav-user">{{ current_user.name }}</span>
+                    {# Cikis POST oldugu icin link degil form #}
+                    <form action="{{ url_for('auth.logout') }}" method="post" class="nav-form">
+                        <button type="submit" class="nav-link">Çıkış</button>
+                    </form>
+                {% else %}
+                    {{ nav_link('auth.login', 'Giriş') }}
+                    {{ nav_link('auth.register', 'Kayıt') }}
+                {% endif %}
             </nav>
         </div>
     </header>
