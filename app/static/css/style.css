@@ -10,6 +10,7 @@
     --color-bg: #f5f6f8;
     --color-surface: #ffffff;
     --color-border: #d9dde3;
+    --color-input-border: #6b7280;
     --color-on-dark: #ffffff;
     --color-success: #15803d;
     --color-success-bg: #ecfdf3;
@@ -281,6 +282,78 @@ textarea:focus-visible {
 
 .btn-danger:hover {
     background: var(--color-danger-hover);
+}
+
+/* Formlar */
+.form-card {
+    max-width: 440px;
+    margin: 0 auto;
+    padding: var(--space-4);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius);
+    background: var(--color-surface);
+}
+
+.form {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+}
+
+.field {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-1);
+    margin: 0;
+    padding: 0;
+    border: 0;
+}
+
+.field label,
+.field legend {
+    padding: 0;
+    font-weight: 600;
+}
+
+.field input:not([type="radio"]) {
+    width: 100%;
+    padding: var(--space-2);
+    border: 1px solid var(--color-input-border);
+    border-radius: var(--radius);
+    font: inherit;
+    color: var(--color-text);
+    background: var(--color-surface);
+}
+
+.field input[aria-invalid="true"] {
+    border-color: var(--color-danger);
+}
+
+.field .choice {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    font-weight: 400;
+}
+
+.field-error {
+    margin: 0;
+    font-size: var(--size-small);
+    color: var(--color-danger);
+}
+
+.required {
+    color: var(--color-danger);
+}
+
+.form-hint,
+.form-footer {
+    margin: 0;
+    font-size: var(--size-small);
+}
+
+.form-footer {
+    margin-top: var(--space-3);
 }
 
 @media (min-width: 768px) {
