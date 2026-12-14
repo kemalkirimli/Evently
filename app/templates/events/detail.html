@@ -1,0 +1,46 @@
+{% extends 'base.html' %}
+{% from 'events/_event.html' import category_label, format_date, status_badge %}
+
+{% block title %}{{ event.title }} · {% endblock %}
+
+{% block content %}
+<a href="{{ url_for('events.index') }}" class="back-link">&larr; Tüm etkinlikler</a>
+
+<article class="detail">
+    <div class="card-tags">
+        <span class="tag">{{ category_label(event.category) }}</span>
+        {{ status_badge(event) }}
+    </div>
+    <h1>{{ event.title }}</h1>
+
+    <dl class="meta">
+        <dt>Tarih</dt>
+        <dd><time datetime="{{ event.date[0:10] }}">{{ format_date(event.date) }}</time></dd>
+        <dt>Yer</dt>
+        <dd>{{ event.location }}</dd>
+        <dt>Organizatör</dt>
+        <dd>{{ event.organizer_name }}</dd>
+        <dt>Toplam kapasite</dt>
+        <dd>{{ event.capacity }}</dd>
+        <dt>Kalan yer</dt>
+        <dd>{{ [event.remaining_seats(), 0] | max }}</dd>
+    </dl>
+
+    <h2>Açıklama</h2>
+    <p class="description">{{ event.description }}</p>
+
+    <div class="detail-action">
+        {% if not event.is_active() %}
+            <p class="muted">Bu etkinliğe artık kayıt olunamaz.</p>
+        {% elif event.is_full() %}
+            <p class="muted">Bu etkinlikte boş yer kalmadı.</p>
+        {% elif not current_user %}
+            <a href="{{ url_for('auth.login', next=request.path) }}" class="btn btn-secondary">Kayıt olmak için giriş yap</a>
+        {% elif current_user.is_student() and has_endpoint('registrations.register') %}
+            <form method="post" action="{{ url_for('registrations.register', event_id=event.event_id) }}">
+                <button type="submit" class="btn btn-primary">Kayıt ol</button>
+            </form>
+        {% endif %}
+    </div>
+</article>
+{% endblock %}

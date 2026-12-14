@@ -1,0 +1,54 @@
+{% extends 'base.html' %}
+{% from 'events/_event.html' import event_card, category_label %}
+
+{% block title %}Etkinlikler · {% endblock %}
+
+{% block content %}
+<h1>Etkinlikler</h1>
+
+<form method="get" action="{{ url_for('events.index') }}" class="search-form" role="search">
+    <div class="field">
+        <label for="q">Ara</label>
+        <input id="q" name="q" type="search" value="{{ keyword }}" placeholder="Başlık veya açıklama">
+    </div>
+    <div class="field">
+        <label for="category">Kategori</label>
+        <select id="category" name="category">
+            <option value="">Tümü</option>
+            {% for item in categories %}
+                <option value="{{ item.value }}" {% if category | upper == item.value %}selected{% endif %}>
+                    {{ category_label(item) }}
+                </option>
+            {% endfor %}
+        </select>
+    </div>
+    <div class="field">
+        <label for="date">Tarih</label>
+        <input id="date" name="date" type="date" value="{{ date }}">
+    </div>
+    <div class="search-actions">
+        <button type="submit" class="btn btn-primary">Filtrele</button>
+        {% if keyword or category or date %}
+            <a href="{{ url_for('events.index') }}" class="btn btn-secondary">Temizle</a>
+        {% endif %}
+    </div>
+</form>
+
+{% if events %}
+    <p class="muted result-count">{{ events | length }} etkinlik bulundu.</p>
+    <div class="event-grid">
+        {% for event in events %}
+            {{ event_card(event) }}
+        {% endfor %}
+    </div>
+{% elif keyword or category or date %}
+    <div class="empty-state">
+        <p>Aramana uyan etkinlik bulunamadı. Filtreleri değiştirip tekrar dene.</p>
+        <a href="{{ url_for('events.index') }}" class="btn btn-secondary">Filtreleri temizle</a>
+    </div>
+{% else %}
+    <div class="empty-state">
+        <p>Şu an yaklaşan bir etkinlik yok. Yeni etkinlikler eklendiğinde burada görünecek.</p>
+    </div>
+{% endif %}
+{% endblock %}
