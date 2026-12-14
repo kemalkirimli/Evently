@@ -1,0 +1,51 @@
+{% macro category_label(category) -%}
+    {{ {
+        'ACADEMIC': 'Akademik',
+        'CAREER': 'Kariyer',
+        'SOCIAL': 'Sosyal',
+        'SPORTS': 'Spor',
+        'ARTS_CULTURE': 'Sanat ve Kültür',
+        'TECHNOLOGY': 'Teknoloji',
+    }.get(category.value, category.value) }}
+{%- endmacro %}
+
+{# Veritabaninda tarih "YYYY-MM-DD HH:MM" olarak tutuluyor #}
+{% macro format_date(value) -%}
+    {{ value[8:10] }}.{{ value[5:7] }}.{{ value[0:4] }}{% if value[11:16] %} {{ value[11:16] }}{% endif %}
+{%- endmacro %}
+
+{# Renk tek basina bilgi tasimasin diye durum her zaman metinle yazilir #}
+{% macro status_badge(event) -%}
+    {% if event.status.value == 'CANCELED' %}
+        <span class="badge badge-muted">İptal edildi</span>
+    {% elif event.status.value == 'COMPLETED' %}
+        <span class="badge badge-muted">Tamamlandı</span>
+    {% elif event.is_full() %}
+        <span class="badge badge-danger">Dolu</span>
+    {% else %}
+        <span class="badge badge-success">Aktif</span>
+    {% endif %}
+{%- endmacro %}
+
+{% macro event_card(event) %}
+    <article class="card">
+        <div class="card-tags">
+            <span class="tag">{{ category_label(event.category) }}</span>
+            {{ status_badge(event) }}
+        </div>
+        <h2 class="card-title">{{ event.title }}</h2>
+        <dl class="meta">
+            <dt>Tarih</dt>
+            <dd><time datetime="{{ event.date[0:10] }}">{{ format_date(event.date) }}</time></dd>
+            <dt>Yer</dt>
+            <dd>{{ event.location }}</dd>
+            <dt>Organizatör</dt>
+            <dd>{{ event.organizer_name }}</dd>
+            <dt>Kalan yer</dt>
+            <dd>{{ [event.remaining_seats(), 0] | max }} / {{ event.capacity }}</dd>
+        </dl>
+        <a href="{{ url_for('events.detail', event_id=event.event_id) }}" class="btn btn-secondary">
+            Detayları gör<span class="visually-hidden">: {{ event.title }}</span>
+        </a>
+    </article>
+{% endmacro %}

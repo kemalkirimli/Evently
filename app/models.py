@@ -67,6 +67,7 @@ class Event:
     status: EventStatus = EventStatus.ACTIVE
     event_id: Optional[int] = None
     registration_count: int = 0
+    organizer_name: Optional[str] = None
 
     @classmethod
     def from_row(cls, row):
@@ -84,6 +85,9 @@ class Event:
             registration_count=row["registration_count"]
             if "registration_count" in keys
             else 0,
+            organizer_name=row["organizer_name"]
+            if "organizer_name" in keys
+            else None,
         )
 
     def registered_count(self):
