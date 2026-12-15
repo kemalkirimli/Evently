@@ -22,7 +22,9 @@ def _database() -> Database:
 @role_required(Role.STUDENT)
 def student():
     """Show all events the logged-in student is registered for."""
-    registrations = RegistrationRepository(_database())
+    database = _database()
+    EventRepository(database).complete_past_events()
+    registrations = RegistrationRepository(database)
     events = registrations.find_by_student(session["user_id"])
     return render_template("dashboard/student.html", events=events)
 
@@ -33,7 +35,9 @@ def student():
 def organizer():
     """Show the organizer's events and their participant details."""
     database = _database()
-    events = EventRepository(database).find_by_organizer(session["user_id"])
+    event_repository = EventRepository(database)
+    event_repository.complete_past_events()
+    events = event_repository.find_by_organizer(session["user_id"])
     registrations = RegistrationRepository(database)
     participants_by_event = {
         event.event_id: registrations.find_participants(event.event_id)
