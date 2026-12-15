@@ -1,4 +1,5 @@
 import sqlite3
+from datetime import datetime
 
 from ..db import Database
 from ..errors import (
@@ -32,7 +33,8 @@ class RegistrationService:
                 event = self.events.find_by_id(event_id, conn=conn)
                 if event is None:
                     raise NotFoundError("Event not found.")
-                if not event.is_active():
+                event_date = datetime.fromisoformat(event.date)
+                if not event.is_active() or event_date < datetime.now():
                     raise EventNotActiveError()
 
                 if self.registrations.exists(
