@@ -28,6 +28,9 @@ class RegistrationService:
 
     def register(self, user_id: int, event_id: int) -> Registration:
         """Register a student if the event is active and has a free seat."""
+        # Keep the persisted event state aligned with the state machine before
+        # the registration transaction checks ACTIVE status and the date.
+        self.events.complete_past_events()
         try:
             with self.db.transaction() as conn:
                 event = self.events.find_by_id(event_id, conn=conn)

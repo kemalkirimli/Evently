@@ -12,7 +12,11 @@ from flask import (
 
 from app.auth.decorators import login_required, role_required
 from app.db import Database
-from app.errors import PermissionDeniedError, ValidationError
+from app.errors import (
+    EventNotActiveError,
+    PermissionDeniedError,
+    ValidationError,
+)
 from app.models import Category, Role
 from app.repositories.event_repository import EventRepository
 from app.repositories.registration_repository import RegistrationRepository
@@ -143,9 +147,12 @@ def edit(event_id: int):
     """Show or submit the edit form for an event owned by this organizer."""
     service = _event_service()
     try:
-        event = service.get_owned_event(session["user_id"], event_id)
+        event = service.get_editable_event(session["user_id"], event_id)
     except PermissionDeniedError as error:
         abort(error.http_status)
+    except EventNotActiveError as error:
+        flash(error.to_flash(), "error")
+        return redirect(url_for("dashboard.organizer"))
 
     if request.method == "GET":
         return _render_event_form(event=event)
@@ -161,6 +168,9 @@ def edit(event_id: int):
         ), error.http_status
     except PermissionDeniedError as error:
         abort(error.http_status)
+    except EventNotActiveError as error:
+        flash(error.to_flash(), "error")
+        return redirect(url_for("dashboard.organizer"))
 
     flash("Event updated successfully.", "success")
     return redirect(url_for("dashboard.organizer"))
@@ -175,6 +185,9 @@ def cancel(event_id: int):
         _event_service().cancel_event(session["user_id"], event_id)
     except PermissionDeniedError as error:
         abort(error.http_status)
+    except EventNotActiveError as error:
+        flash(error.to_flash(), "error")
+        return redirect(url_for("dashboard.organizer"))
 
     flash("Event canceled successfully.", "success")
     return redirect(url_for("dashboard.organizer"))

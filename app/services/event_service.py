@@ -1,4 +1,4 @@
-from datetime import date as date_cls, datetime
+from datetime import datetime
 from typing import Mapping, Optional, Union
 
 from ..errors import (
@@ -35,6 +35,7 @@ class EventService:
         date: Optional[str] = None,
     ) -> list[Event]:
         """Return upcoming active events matching the requested filters."""
+        self.events.complete_past_events()
         normalized_keyword = self._normalize_text_filter(keyword)
         normalized_date = self._normalize_text_filter(date)
         normalized_category = self._normalize_category(category)
@@ -49,7 +50,9 @@ class EventService:
 
     def get_event(self, event_id: int) -> Event:
         """Return one event or raise the shared domain not-found error."""
-        event = self.events.find_by_id(event_id)
+        with self.events.db.transaction() as conn:
+            self.events.complete_past_events(conn=conn)
+            event = self.events.find_by_id(event_id, conn=conn)
         if event is None:
             raise NotFoundError("Event not found.")
         return event
@@ -58,6 +61,12 @@ class EventService:
         """Return an event only when it belongs to the requesting organizer."""
         event = self.get_event(event_id)
         self._assert_owner(event, organizer_id)
+        return event
+
+    def get_editable_event(self, organizer_id: int, event_id: int) -> Event:
+        """Return an owned event only while it is in the active state."""
+        event = self.get_owned_event(organizer_id, event_id)
+        self._assert_editable(event)
         return event
 
     def create_event(self, organizer_id: int, data: Mapping) -> Event:
@@ -85,39 +94,53 @@ class EventService:
         data: Mapping,
     ) -> Event:
         """Update an owned event; capacity must cover its signups."""
+        inactive_error = None
         with self.events.db.transaction() as conn:
+            self.events.complete_past_events(conn=conn)
             event = self.events.find_by_id(event_id, conn=conn)
             if event is None:
                 raise NotFoundError("Event not found.")
             self._assert_owner(event, organizer_id)
 
-            values = self._validate(data)
-            registration_count = self.registrations.count_by_event(
-                event_id,
-                conn=conn,
-            )
-            if values["capacity"] < registration_count:
-                raise ValidationError({
-                    "capacity": (
-                        "Capacity cannot be lower than registered "
-                        "participants."
-                    )
-                })
+            if not event.is_active():
+                # Defer raising until after COMMIT so an elapsed ACTIVE event
+                # remains persisted as COMPLETED.
+                inactive_error = EventNotActiveError(
+                    "Only active events can be edited."
+                )
+            else:
+                values = self._validate(data)
+                registration_count = self.registrations.count_by_event(
+                    event_id,
+                    conn=conn,
+                )
+                if values["capacity"] < registration_count:
+                    raise ValidationError({
+                        "capacity": (
+                            "Capacity cannot be lower than registered "
+                            "participants."
+                        )
+                    })
 
-            event.title = values["title"]
-            event.category = values["category"]
-            event.description = values["description"]
-            event.date = values["date"]
-            event.location = values["location"]
-            event.capacity = values["capacity"]
-            if not self.events.update(event, conn=conn):
-                raise NotFoundError("Event not found.")
+                event.title = values["title"]
+                event.category = values["category"]
+                event.description = values["description"]
+                event.date = values["date"]
+                event.location = values["location"]
+                event.capacity = values["capacity"]
+                if not self.events.update(event, conn=conn):
+                    raise NotFoundError("Event not found.")
+
+        if inactive_error is not None:
+            raise inactive_error
 
         return self.get_event(event_id)
 
     def cancel_event(self, organizer_id: int, event_id: int) -> None:
         """Cancel an owned active event so it can no longer accept signups."""
+        inactive_error = None
         with self.events.db.transaction() as conn:
+            self.events.complete_past_events(conn=conn)
             event = self.events.find_by_id(event_id, conn=conn)
             if event is None:
                 raise NotFoundError("Event not found.")
@@ -126,13 +149,19 @@ class EventService:
             if event.status == EventStatus.CANCELED:
                 return
             if event.status != EventStatus.ACTIVE:
-                raise EventNotActiveError()
-            if not self.events.set_status(
-                event_id,
-                EventStatus.CANCELED,
-                conn=conn,
-            ):
-                raise NotFoundError("Event not found.")
+                # Commit the date-based transition before reporting that a
+                # completed event can no longer be canceled.
+                inactive_error = EventNotActiveError()
+            else:
+                if not self.events.set_status(
+                    event_id,
+                    EventStatus.CANCELED,
+                    conn=conn,
+                ):
+                    raise NotFoundError("Event not found.")
+
+        if inactive_error is not None:
+            raise inactive_error
 
     @staticmethod
     def _normalize_text_filter(value: Optional[str]) -> Optional[str]:
@@ -156,6 +185,11 @@ class EventService:
             raise PermissionDeniedError(
                 "You do not have permission to manage this event."
             )
+
+    @staticmethod
+    def _assert_editable(event: Event) -> None:
+        if not event.is_active():
+            raise EventNotActiveError("Only active events can be edited.")
 
     @staticmethod
     def _validate(data: Mapping) -> dict:
@@ -208,18 +242,21 @@ class EventService:
         if "date" in values:
             normalized_date = values["date"].replace("T", " ", 1)
             try:
+                # The organizer form uses datetime-local; a date without a
+                # time is ambiguous for expiry and registration checks.
                 if len(normalized_date) == 10:
-                    parsed_date = date_cls.fromisoformat(normalized_date)
-                    values["date"] = parsed_date.isoformat()
-                else:
-                    parsed_datetime = datetime.fromisoformat(normalized_date)
-                    if parsed_datetime.tzinfo is not None:
-                        raise ValueError
-                    values["date"] = parsed_datetime.strftime(
-                        "%Y-%m-%d %H:%M"
-                    )
+                    raise ValueError
+                parsed_datetime = datetime.fromisoformat(normalized_date)
+                if parsed_datetime.tzinfo is not None:
+                    raise ValueError
             except ValueError:
                 errors["date"] = "Enter a valid date and time."
+            else:
+                if parsed_datetime <= datetime.now():
+                    errors["date"] = "Event date must be in the future."
+                values["date"] = parsed_datetime.strftime(
+                    "%Y-%m-%d %H:%M"
+                )
 
         if errors:
             raise ValidationError(errors)

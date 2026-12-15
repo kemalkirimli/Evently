@@ -1,6 +1,7 @@
+from datetime import date as date_cls, datetime
+
 from app.models import Event
 from app.repositories.base import BaseRepository, to_db
-from datetime import date as date_cls
 
 
 _SELECT = (
@@ -15,6 +16,22 @@ _GROUP = "GROUP BY e.event_id "
 
 class EventRepository(BaseRepository):
     model = Event
+
+    def complete_past_events(self, conn=None):
+        """Persist ACTIVE events whose scheduled date and time have passed."""
+        now = datetime.now()
+        today = now.date().isoformat()
+        timestamp = now.isoformat(sep=" ", timespec="seconds")
+        result = self._execute(
+            "UPDATE events SET status = 'COMPLETED' "
+            "WHERE status = 'ACTIVE' AND ("
+            "(length(date) = 10 AND date <= ?) OR "
+            "(length(date) > 10 AND date < ?))",
+            (today, timestamp),
+            conn=conn,
+            fetch="write",
+        )
+        return result.rowcount
 
     def find_by_id(self, event_id, conn=None):
         row = self._execute(
