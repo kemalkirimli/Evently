@@ -75,6 +75,7 @@ def test_listing_shows_event_card(db, organizer, client):
     assert "B Blok 101" in html
     assert "Eda Polat" in html
     assert "Teknoloji" in html
+    assert f"{date.fromisoformat(NEXT_WEEK):%d.%m.%Y} 14:00" in html
     assert "30 / 30" in html
 
 
