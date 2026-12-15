@@ -34,6 +34,8 @@
             <p class="muted">Bu etkinliğe artık kayıt olunamaz.</p>
         {% elif event.is_full() %}
             <p class="muted">Bu etkinlikte boş yer kalmadı.</p>
+        {% elif current_user and current_user.is_student() and is_registered %}
+            <p class="muted">Bu etkinliğe kayıtlısın.</p>
         {% elif not current_user %}
             <a href="{{ url_for('auth.login', next=request.path) }}" class="btn btn-secondary">Kayıt olmak için giriş yap</a>
         {% elif current_user.is_student() and has_endpoint('registrations.register') %}

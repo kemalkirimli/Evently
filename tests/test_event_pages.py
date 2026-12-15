@@ -153,6 +153,19 @@ def test_student_sees_register_button(
     assert register_form(event) in html
 
 
+def test_registered_student_sees_message_instead_of_register_button(
+    db, organizer, student, client
+):
+    event = add_event(db, organizer)
+    RegistrationRepository(db).insert(student.user_id, event.event_id)
+    log_in(client, student)
+
+    html = client.get(f"/events/{event.event_id}").get_data(as_text=True)
+
+    assert "Bu etkinliğe kayıtlısın." in html
+    assert register_form(event) not in html
+
+
 def test_organizer_does_not_see_register_button(
     db, organizer, client, register_route
 ):
