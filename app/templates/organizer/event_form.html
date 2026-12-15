@@ -1,0 +1,45 @@
+{% extends 'base.html' %}
+{% from '_form.html' import error_attrs, field, field_box %}
+{% from 'events/_event.html' import category_label %}
+
+{% set heading = 'Etkinliği düzenle' if event else 'Etkinlik oluştur' %}
+
+{% block title %}{{ heading }} · {% endblock %}
+
+{% block content %}
+<section class="form-card">
+    <h1>{{ heading }}</h1>
+
+    <form method="post" class="form">
+        {{ field('title', 'Başlık', value=form_data.title, error=errors.get('title')) }}
+
+        {% call field_box('category', 'Kategori', errors.get('category')) %}
+            <select id="category" name="category" required {{- error_attrs('category', errors.get('category')) }}>
+                <option value="">Kategori seç</option>
+                {% for category in categories %}
+                    <option value="{{ category.value }}" {%- if category.value == form_data.category %} selected{% endif %}>
+                        {{- category_label(category) -}}
+                    </option>
+                {% endfor %}
+            </select>
+        {% endcall %}
+
+        {# Textarea icerigi etikete bitisik olmali, yoksa girinti de kaydedilir #}
+        {% call field_box('description', 'Açıklama', errors.get('description')) %}
+            <textarea id="description" name="description" rows="5" required {{- error_attrs('description', errors.get('description')) }}>
+{{ form_data.description or '' }}</textarea>
+        {% endcall %}
+
+        {{ field('date', 'Tarih ve saat', type='datetime-local', value=form_data.date, error=errors.get('date')) }}
+        {{ field('location', 'Yer', value=form_data.location or '', error=errors.get('location')) }}
+        {{ field('capacity', 'Kapasite', type='number', value=form_data.capacity, error=errors.get('capacity'), min=1) }}
+
+        <p class="form-hint muted"><span class="required">*</span> Zorunlu alan.</p>
+
+        <div class="card-actions">
+            <button type="submit" class="btn btn-primary">{{ 'Değişiklikleri kaydet' if event else 'Etkinlik oluştur' }}</button>
+            <a href="{{ url_for('dashboard.organizer') }}" class="btn btn-secondary">Vazgeç</a>
+        </div>
+    </form>
+</section>
+{% endblock %}

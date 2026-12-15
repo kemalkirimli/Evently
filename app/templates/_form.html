@@ -1,13 +1,24 @@
-{# Etiket inputun ustunde, hata mesaji altinda. Hata, aria-describedby ile inputa baglanir. #}
-{% macro field(name, label, type='text', value='', error=None, autocomplete=None, minlength=None) %}
+{% macro error_attrs(name, error) %}
+    {%- if error %} aria-invalid="true" aria-describedby="{{ name }}-error"{% endif %}
+{%- endmacro %}
+
+{# Etiket ustte, hata altta. Input disindaki alanlar icin call blogu ile kullanilir. #}
+{% macro field_box(name, label, error=None) %}
     <div class="field">
         <label for="{{ name }}">{{ label }} <span class="required" aria-hidden="true">*</span></label>
-        <input id="{{ name }}" name="{{ name }}" type="{{ type }}" value="{{ value }}" required
-               {%- if autocomplete %} autocomplete="{{ autocomplete }}"{% endif %}
-               {%- if minlength %} minlength="{{ minlength }}"{% endif %}
-               {%- if error %} aria-invalid="true" aria-describedby="{{ name }}-error"{% endif %}>
+        {{ caller() }}
         {% if error %}
             <p id="{{ name }}-error" class="field-error">{{ error }}</p>
         {% endif %}
     </div>
+{% endmacro %}
+
+{% macro field(name, label, type='text', value='', error=None, autocomplete=None, minlength=None, min=None) %}
+    {% call field_box(name, label, error) %}
+        <input id="{{ name }}" name="{{ name }}" type="{{ type }}" value="{{ value }}" required
+               {%- if autocomplete %} autocomplete="{{ autocomplete }}"{% endif %}
+               {%- if minlength %} minlength="{{ minlength }}"{% endif %}
+               {%- if min is not none %} min="{{ min }}"{% endif %}
+               {{- error_attrs(name, error) }}>
+    {% endcall %}
 {% endmacro %}

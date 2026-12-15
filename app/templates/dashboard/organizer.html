@@ -7,9 +7,7 @@
 {% block content %}
 <div class="page-head">
     <h1>Etkinliklerim</h1>
-    {% if has_endpoint('events.create') %}
-        <a href="{{ url_for('events.create') }}" class="btn btn-primary">Etkinlik oluştur</a>
-    {% endif %}
+    <a href="{{ url_for('events.create') }}" class="btn btn-primary">Etkinlik oluştur</a>
 </div>
 
 {% if events %}
@@ -49,12 +47,10 @@
                             Katılımcı sayfası<span class="visually-hidden">: {{ event.title }}</span>
                         </a>
                     {% endif %}
-                    {% if event.is_active() and has_endpoint('events.edit') %}
+                    {% if event.is_active() %}
                         <a href="{{ url_for('events.edit', event_id=event.event_id) }}" class="btn btn-secondary">
                             Düzenle<span class="visually-hidden">: {{ event.title }}</span>
                         </a>
-                    {% endif %}
-                    {% if event.is_active() and has_endpoint('events.cancel') %}
                         <form method="post" action="{{ url_for('events.cancel', event_id=event.event_id) }}"
                               onsubmit="return confirm('Etkinlik iptal edilsin mi?')">
                             <button type="submit" class="btn btn-danger">
