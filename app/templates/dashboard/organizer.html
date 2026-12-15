@@ -1,0 +1,75 @@
+{% extends 'base.html' %}
+{% from 'events/_event.html' import category_label, format_date, status_badge %}
+{% from 'organizer/_participants.html' import participant_table %}
+
+{% block title %}Panelim · {% endblock %}
+
+{% block content %}
+<div class="page-head">
+    <h1>Etkinliklerim</h1>
+    {% if has_endpoint('events.create') %}
+        <a href="{{ url_for('events.create') }}" class="btn btn-primary">Etkinlik oluştur</a>
+    {% endif %}
+</div>
+
+{% if events %}
+    <div class="event-list">
+        {% for event in events %}
+            {% set participants = participants_by_event[event.event_id] %}
+            <article class="card">
+                <div class="card-tags">
+                    <span class="tag">{{ category_label(event.category) }}</span>
+                    {{ status_badge(event) }}
+                </div>
+                <h2 class="card-title">{{ event.title }}</h2>
+                <dl class="meta">
+                    <dt>Tarih</dt>
+                    <dd><time datetime="{{ event.date[0:10] }}">{{ format_date(event.date) }}</time></dd>
+                    <dt>Yer</dt>
+                    <dd>{{ event.location }}</dd>
+                    <dt>Doluluk</dt>
+                    <dd>{{ event.registered_count() }} / {{ event.capacity }}</dd>
+                </dl>
+
+                {% if participants %}
+                    <details class="participants">
+                        <summary>Katılımcılar ({{ participants | length }})</summary>
+                        {{ participant_table(participants, event.title) }}
+                    </details>
+                {% else %}
+                    <p class="muted">Henüz kayıt olan yok.</p>
+                {% endif %}
+
+                <div class="card-actions">
+                    <a href="{{ url_for('events.detail', event_id=event.event_id) }}" class="btn btn-secondary">
+                        Detaylar<span class="visually-hidden">: {{ event.title }}</span>
+                    </a>
+                    {% if has_endpoint('events.participants') %}
+                        <a href="{{ url_for('events.participants', event_id=event.event_id) }}" class="btn btn-secondary">
+                            Katılımcı sayfası<span class="visually-hidden">: {{ event.title }}</span>
+                        </a>
+                    {% endif %}
+                    {% if event.is_active() and has_endpoint('events.edit') %}
+                        <a href="{{ url_for('events.edit', event_id=event.event_id) }}" class="btn btn-secondary">
+                            Düzenle<span class="visually-hidden">: {{ event.title }}</span>
+                        </a>
+                    {% endif %}
+                    {% if event.is_active() and has_endpoint('events.cancel') %}
+                        <form method="post" action="{{ url_for('events.cancel', event_id=event.event_id) }}"
+                              onsubmit="return confirm('Etkinlik iptal edilsin mi?')">
+                            <button type="submit" class="btn btn-danger">
+                                Etkinliği iptal et<span class="visually-hidden">: {{ event.title }}</span>
+                            </button>
+                        </form>
+                    {% endif %}
+                </div>
+            </article>
+        {% endfor %}
+    </div>
+{% else %}
+    <div class="empty-state">
+        <p>Henüz bir etkinliğin yok. Oluşturduğun etkinlikler burada görünecek.</p>
+        <a href="{{ url_for('events.index') }}" class="btn btn-secondary">Tüm etkinlikleri gör</a>
+    </div>
+{% endif %}
+{% endblock %}

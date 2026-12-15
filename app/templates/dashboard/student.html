@@ -1,0 +1,47 @@
+{% extends 'base.html' %}
+{% from 'events/_event.html' import category_label, format_date, status_badge %}
+
+{% block title %}Kayıtlarım · {% endblock %}
+
+{% block content %}
+<h1>Kayıtlarım</h1>
+
+{% if events %}
+    <div class="event-grid">
+        {% for event in events %}
+            <article class="card">
+                <div class="card-tags">
+                    <span class="tag">{{ category_label(event.category) }}</span>
+                    {{ status_badge(event) }}
+                </div>
+                <h2 class="card-title">{{ event.title }}</h2>
+                <dl class="meta">
+                    <dt>Tarih</dt>
+                    <dd><time datetime="{{ event.date[0:10] }}">{{ format_date(event.date) }}</time></dd>
+                    <dt>Yer</dt>
+                    <dd>{{ event.location }}</dd>
+                </dl>
+                <div class="card-actions">
+                    <a href="{{ url_for('events.detail', event_id=event.event_id) }}" class="btn btn-secondary">
+                        Detaylar<span class="visually-hidden">: {{ event.title }}</span>
+                    </a>
+                    {% if event.is_active() %}
+                        <form method="post"
+                              action="{{ url_for('registrations.cancel', registration_id=event.registration_id) }}"
+                              onsubmit="return confirm('Kaydın iptal edilsin mi?')">
+                            <button type="submit" class="btn btn-danger">
+                                Kaydı iptal et<span class="visually-hidden">: {{ event.title }}</span>
+                            </button>
+                        </form>
+                    {% endif %}
+                </div>
+            </article>
+        {% endfor %}
+    </div>
+{% else %}
+    <div class="empty-state">
+        <p>Henüz bir etkinliğe kayıt olmadın.</p>
+        <a href="{{ url_for('events.index') }}" class="btn btn-primary">Etkinliklere göz at</a>
+    </div>
+{% endif %}
+{% endblock %}
