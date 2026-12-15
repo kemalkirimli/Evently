@@ -42,7 +42,8 @@ class RegistrationRepository(BaseRepository):
 
     def find_by_student(self, user_id, conn=None):
         rows = self._execute(
-            "SELECT e.*, (SELECT COUNT(*) FROM registrations c "
+            "SELECT e.*, r.registration_id, "
+            "(SELECT COUNT(*) FROM registrations c "
             "WHERE c.event_id = e.event_id) AS registration_count "
             "FROM registrations r JOIN events e ON e.event_id = r.event_id "
             "WHERE r.user_id = ? ORDER BY e.date",

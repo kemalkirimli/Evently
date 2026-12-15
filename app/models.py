@@ -68,6 +68,7 @@ class Event:
     event_id: Optional[int] = None
     registration_count: int = 0
     organizer_name: Optional[str] = None
+    registration_id: Optional[int] = None
 
     @classmethod
     def from_row(cls, row):
@@ -87,6 +88,9 @@ class Event:
             else 0,
             organizer_name=row["organizer_name"]
             if "organizer_name" in keys
+            else None,
+            registration_id=row["registration_id"]
+            if "registration_id" in keys
             else None,
         )
 
