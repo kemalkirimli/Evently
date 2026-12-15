@@ -30,18 +30,6 @@ def student(db):
     )
 
 
-@pytest.fixture
-def register_route(app):
-    # Use the real route when available; otherwise add a display-only stub.
-    if "registrations.register" not in app.view_functions:
-        app.add_url_rule(
-            "/events/<int:event_id>/register",
-            "registrations.register",
-            lambda event_id: "",
-            methods=["POST"],
-        )
-
-
 def add_event(db, organizer, title="Python Atolyesi", capacity=30,
               description="Temel Python egitimi."):
     event = Event(
@@ -145,7 +133,7 @@ def test_guest_sees_login_link_on_detail(db, organizer, client):
 
 
 def test_student_sees_register_button(
-    db, organizer, student, client, register_route
+    db, organizer, student, client
 ):
     event = add_event(db, organizer)
     log_in(client, student)
@@ -168,7 +156,7 @@ def test_registered_student_sees_message_instead_of_register_button(
 
 
 def test_organizer_does_not_see_register_button(
-    db, organizer, client, register_route
+    db, organizer, client
 ):
     event = add_event(db, organizer)
     log_in(client, organizer)
@@ -178,7 +166,7 @@ def test_organizer_does_not_see_register_button(
 
 
 def test_full_event_hides_register_button(
-    db, organizer, student, client, register_route
+    db, organizer, student, client
 ):
     event = add_event(db, organizer, capacity=1)
     RegistrationRepository(db).insert(student.user_id, event.event_id)

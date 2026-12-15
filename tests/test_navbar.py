@@ -1,18 +1,5 @@
-import pytest
-from flask import render_template_string
-
 from app.repositories.user_repository import UserRepository
 from app.services.auth_service import AuthService
-
-
-@pytest.fixture
-def page(app):
-    # Ana sayfa henuz base.html kullanmiyor, navbar icin bos bir sayfa
-    app.add_url_rule(
-        "/_navbar", "navbar_page",
-        lambda: render_template_string("{% extends 'base.html' %}"),
-    )
-    return "/_navbar"
 
 
 def create_user(app, role, email):
@@ -26,49 +13,41 @@ def log_in(client, user):
         sess["role"] = user.role.value
 
 
-def test_guest_sees_login_and_register(client, page):
-    html = client.get(page).get_data(as_text=True)
+def test_guest_sees_login_and_register(client):
+    html = client.get("/").get_data(as_text=True)
 
     assert "Giriş" in html
     assert "Kayıt" in html
     assert "Çıkış" not in html
 
 
-def test_student_sees_name_and_logout(app, client, page):
+def test_student_sees_name_and_logout(app, client):
     log_in(client, create_user(app, "STUDENT", "student@test.com"))
-    html = client.get(page).get_data(as_text=True)
+    html = client.get("/").get_data(as_text=True)
 
     assert "Test Kullanici" in html
     assert "Çıkış" in html
     assert "Giriş" not in html
 
 
-def test_dashboard_link_matches_role(app, client, page):
+def test_dashboard_link_matches_role(app, client):
     log_in(client, create_user(app, "STUDENT", "student@test.com"))
-    html = client.get(page).get_data(as_text=True)
+    html = client.get("/").get_data(as_text=True)
     assert "Kayıtlarım" in html
     assert "Panelim" not in html
 
     log_in(client, create_user(app, "ORGANIZER", "organizer@test.com"))
-    html = client.get(page).get_data(as_text=True)
+    html = client.get("/").get_data(as_text=True)
     assert "Panelim" in html
     assert "Kayıtlarım" not in html
 
 
-def test_dashboard_link_hidden_without_route(app, client, page, monkeypatch):
-    monkeypatch.delitem(app.view_functions, "dashboard.student")
-    log_in(client, create_user(app, "STUDENT", "student@test.com"))
-    html = client.get(page).get_data(as_text=True)
-
-    assert "Kayıtlarım" not in html
-
-
-def test_logout_returns_to_guest_menu(app, client, page):
+def test_logout_returns_to_guest_menu(app, client):
     log_in(client, create_user(app, "ORGANIZER", "organizer@test.com"))
 
     response = client.post("/logout")
     assert response.status_code == 302
 
-    html = client.get(page).get_data(as_text=True)
+    html = client.get("/").get_data(as_text=True)
     assert "Giriş" in html
     assert "Çıkış" not in html

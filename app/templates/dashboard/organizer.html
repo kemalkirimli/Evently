@@ -42,11 +42,9 @@
                     <a href="{{ url_for('events.detail', event_id=event.event_id) }}" class="btn btn-secondary">
                         Detaylar<span class="visually-hidden">: {{ event.title }}</span>
                     </a>
-                    {% if has_endpoint('events.participants') %}
-                        <a href="{{ url_for('events.participants', event_id=event.event_id) }}" class="btn btn-secondary">
-                            Katılımcı sayfası<span class="visually-hidden">: {{ event.title }}</span>
-                        </a>
-                    {% endif %}
+                    <a href="{{ url_for('events.participants', event_id=event.event_id) }}" class="btn btn-secondary">
+                        Katılımcı sayfası<span class="visually-hidden">: {{ event.title }}</span>
+                    </a>
                     {% if event.is_active() %}
                         <a href="{{ url_for('events.edit', event_id=event.event_id) }}" class="btn btn-secondary">
                             Düzenle<span class="visually-hidden">: {{ event.title }}</span>
