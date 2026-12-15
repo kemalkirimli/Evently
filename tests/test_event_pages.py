@@ -32,11 +32,14 @@ def student(db):
 
 @pytest.fixture
 def register_route(app):
-    # Kayit route'u (#15) henuz yok, butonun gorunmesi icin gecici bir route
-    app.add_url_rule(
-        "/events/<int:event_id>/register", "registrations.register",
-        lambda event_id: "", methods=["POST"],
-    )
+    # Use the real route when available; otherwise add a display-only stub.
+    if "registrations.register" not in app.view_functions:
+        app.add_url_rule(
+            "/events/<int:event_id>/register",
+            "registrations.register",
+            lambda event_id: "",
+            methods=["POST"],
+        )
 
 
 def add_event(db, organizer, title="Python Atolyesi", capacity=30,
