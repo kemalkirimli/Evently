@@ -30,6 +30,7 @@ def as_organizer(seeded, login_as):
     ("as_organizer", "/organizer/dashboard"),
     ("as_organizer", "/organizer/events/new"),
     ("as_organizer", "/organizer/events/{event_id}/edit"),
+    ("as_organizer", "/organizer/events/{event_id}/participants"),
 ])
 def test_page_has_at_most_one_primary_button(
     request, client, seeded, visitor, url
@@ -56,3 +57,21 @@ def test_empty_student_dashboard_links_to_events(client, as_student):
 
     assert "Henüz bir etkinliğe kayıt olmadın." in html
     assert "Etkinliklere göz at" in html
+
+
+def test_unknown_address_shows_not_found_page(client):
+    response = client.get("/boyle-bir-sayfa-yok")
+    html = response.get_data(as_text=True)
+
+    assert response.status_code == 404
+    assert "Sayfa bulunamadı" in html
+    assert "Etkinliklere dön" in html
+
+
+def test_forbidden_page_is_readable(client, as_student):
+    response = client.get("/organizer/dashboard")
+    html = response.get_data(as_text=True)
+
+    assert response.status_code == 403
+    assert "Bu sayfaya erişimin yok" in html
+    assert "Kayıtlarım" in html

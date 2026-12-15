@@ -2,7 +2,7 @@ from abc import ABC, abstractmethod
 from typing import Mapping, Optional
 from urllib.parse import urlsplit
 
-from flask import flash, redirect, request, url_for
+from flask import flash, redirect, render_template, request, url_for
 
 
 class EventlyError(Exception, ABC):
@@ -101,6 +101,26 @@ def handle_evently_error(error: EventlyError):
     return redirect(_safe_redirect_target())
 
 
+def handle_forbidden(error):
+    """Show a readable page when the user lacks permission."""
+    return render_template(
+        "error.html",
+        heading="Bu sayfaya erişimin yok",
+        message="Bu işlem için yetkin bulunmuyor.",
+    ), 403
+
+
+def handle_not_found(error):
+    """Show a readable page for an unknown address."""
+    return render_template(
+        "error.html",
+        heading="Sayfa bulunamadı",
+        message="Aradığın sayfa taşınmış veya hiç var olmamış olabilir.",
+    ), 404
+
+
 def register_error_handlers(app) -> None:
-    """Register the shared handler for Evently domain exceptions."""
+    """Register handlers for domain exceptions and common HTTP errors."""
     app.register_error_handler(EventlyError, handle_evently_error)
+    app.register_error_handler(403, handle_forbidden)
+    app.register_error_handler(404, handle_not_found)
