@@ -1,0 +1,25 @@
+{% from 'events/_event.html' import format_date %}
+
+{% macro participant_table(participants, title) %}
+    <div class="table-wrap" tabindex="0" role="region" aria-label="Katılımcılar: {{ title }}">
+        <table class="table">
+            <thead>
+                <tr>
+                    <th scope="col">Ad soyad</th>
+                    <th scope="col">E-posta</th>
+                    {# SQLite CURRENT_TIMESTAMP degeri UTC'dir #}
+                    <th scope="col">Kayıt zamanı (UTC)</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for participant in participants %}
+                    <tr>
+                        <td>{{ participant.name }}</td>
+                        <td>{{ participant.email }}</td>
+                        <td>{{ format_date(participant.registration_time) }}</td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+{% endmacro %}
