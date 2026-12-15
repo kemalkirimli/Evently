@@ -1,5 +1,6 @@
 from flask import (
     Blueprint,
+    Response,
     abort,
     current_app,
     flash,
@@ -191,3 +192,49 @@ def cancel(event_id: int):
 
     flash("Event canceled successfully.", "success")
     return redirect(url_for("dashboard.organizer"))
+
+
+@bp.get("/organizer/events/<int:event_id>/participants")
+@login_required
+@role_required(Role.ORGANIZER)
+def participants(event_id: int):
+    """Show the participant list to the organizer who owns the event."""
+    service = _event_service()
+    organizer_id = session["user_id"]
+    try:
+        event = service.get_owned_event(organizer_id, event_id)
+        participant_rows = service.get_participants(organizer_id, event_id)
+    except PermissionDeniedError as error:
+        abort(error.http_status)
+
+    response = current_app.make_response(render_template(
+        "organizer/participants.html",
+        event=event,
+        participants=participant_rows,
+    ))
+    response.headers["Cache-Control"] = "no-store"
+    return response
+
+
+@bp.get("/organizer/events/<int:event_id>/participants.csv")
+@login_required
+@role_required(Role.ORGANIZER)
+def participants_csv(event_id: int):
+    """Download an owned event's participant list as a CSV attachment."""
+    try:
+        csv_content = _event_service().export_participants_csv(
+            session["user_id"], event_id
+        )
+    except PermissionDeniedError as error:
+        abort(error.http_status)
+
+    return Response(
+        csv_content,
+        mimetype="text/csv",
+        headers={
+            "Content-Disposition": (
+                f'attachment; filename="event-{event_id}-participants.csv"'
+            ),
+            "Cache-Control": "no-store",
+        },
+    )

@@ -1,3 +1,5 @@
+import csv
+import io
 from datetime import datetime
 from typing import Mapping, Optional, Union
 
@@ -162,6 +164,27 @@ class EventService:
 
         if inactive_error is not None:
             raise inactive_error
+
+    def get_participants(self, organizer_id: int, event_id: int) -> list[dict]:
+        """Return participant details only to the event's organizer."""
+        self.get_owned_event(organizer_id, event_id)
+        return self.registrations.find_participants(event_id)
+
+    def export_participants_csv(self, organizer_id: int, event_id: int) -> str:
+        """Build a CSV containing an owned event's participant details."""
+        participants = self.get_participants(organizer_id, event_id)
+        output = io.StringIO(newline="")
+        writer = csv.writer(output)
+        writer.writerow(("name", "email", "registration_time"))
+        writer.writerows(
+            (
+                participant["name"],
+                participant["email"],
+                participant["registration_time"],
+            )
+            for participant in participants
+        )
+        return output.getvalue()
 
     @staticmethod
     def _normalize_text_filter(value: Optional[str]) -> Optional[str]:
