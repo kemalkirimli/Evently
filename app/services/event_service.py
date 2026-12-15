@@ -1,15 +1,29 @@
-from typing import Optional, Union
+from datetime import date as date_cls, datetime
+from typing import Mapping, Optional, Union
 
-from ..errors import NotFoundError
-from ..models import Category, Event
+from ..errors import (
+    EventNotActiveError,
+    NotFoundError,
+    PermissionDeniedError,
+    ValidationError,
+)
+from ..models import Category, Event, EventStatus
 from ..repositories.event_repository import EventRepository
+from ..repositories.registration_repository import RegistrationRepository
 
 
 class EventService:
-    """Provide event discovery and lookup operations."""
+    """Handle event discovery and organizer event management."""
 
-    def __init__(self, events: EventRepository):
+    def __init__(
+        self,
+        events: EventRepository,
+        registrations: Optional[RegistrationRepository] = None,
+    ):
         self.events = events
+        # Keep the one-argument constructor used by the public event routes
+        # compatible while sharing the repository required by management.
+        self.registrations = registrations or RegistrationRepository(events.db)
 
     def list_events(
         self,
@@ -37,6 +51,86 @@ class EventService:
             raise NotFoundError("Event not found.")
         return event
 
+    def get_owned_event(self, organizer_id: int, event_id: int) -> Event:
+        """Return an event only when it belongs to the requesting organizer."""
+        event = self.get_event(event_id)
+        self._assert_owner(event, organizer_id)
+        return event
+
+    def create_event(self, organizer_id: int, data: Mapping) -> Event:
+        """Validate and save an event owned by the given organizer."""
+        values = self._validate(data)
+        event = Event(
+            title=values["title"],
+            category=values["category"],
+            description=values["description"],
+            date=values["date"],
+            location=values["location"],
+            capacity=values["capacity"],
+            organizer_id=organizer_id,
+            status=EventStatus.ACTIVE,
+        )
+
+        with self.events.db.transaction() as conn:
+            event.event_id = self.events.insert(event, conn=conn)
+        return event
+
+    def update_event(
+        self,
+        organizer_id: int,
+        event_id: int,
+        data: Mapping,
+    ) -> Event:
+        """Update an owned event without reducing capacity below its signups."""
+        with self.events.db.transaction() as conn:
+            event = self.events.find_by_id(event_id, conn=conn)
+            if event is None:
+                raise NotFoundError("Event not found.")
+            self._assert_owner(event, organizer_id)
+
+            values = self._validate(data)
+            registration_count = self.registrations.count_by_event(
+                event_id,
+                conn=conn,
+            )
+            if values["capacity"] < registration_count:
+                raise ValidationError({
+                    "capacity": (
+                        "Capacity cannot be lower than registered "
+                        "participants."
+                    )
+                })
+
+            event.title = values["title"]
+            event.category = values["category"]
+            event.description = values["description"]
+            event.date = values["date"]
+            event.location = values["location"]
+            event.capacity = values["capacity"]
+            if not self.events.update(event, conn=conn):
+                raise NotFoundError("Event not found.")
+
+        return self.get_event(event_id)
+
+    def cancel_event(self, organizer_id: int, event_id: int) -> None:
+        """Cancel an owned active event so it can no longer accept signups."""
+        with self.events.db.transaction() as conn:
+            event = self.events.find_by_id(event_id, conn=conn)
+            if event is None:
+                raise NotFoundError("Event not found.")
+            self._assert_owner(event, organizer_id)
+
+            if event.status == EventStatus.CANCELED:
+                return
+            if event.status != EventStatus.ACTIVE:
+                raise EventNotActiveError()
+            if not self.events.set_status(
+                event_id,
+                EventStatus.CANCELED,
+                conn=conn,
+            ):
+                raise NotFoundError("Event not found.")
+
     @staticmethod
     def _normalize_text_filter(value: Optional[str]) -> Optional[str]:
         if value is None:
@@ -52,3 +146,74 @@ class EventService:
             normalized = category.strip().upper()
             return normalized or None
         return category
+
+    @staticmethod
+    def _assert_owner(event: Event, organizer_id: int) -> None:
+        if event.organizer_id != organizer_id:
+            raise PermissionDeniedError(
+                "You do not have permission to manage this event."
+            )
+
+    @staticmethod
+    def _validate(data: Mapping) -> dict:
+        """Normalize submitted event values and report field-level errors."""
+        errors = {}
+        if not isinstance(data, Mapping):
+            raise ValidationError({"event": "Event details are required."})
+
+        values = {}
+        for field in ("title", "description", "date", "location"):
+            raw_value = data.get(field)
+            if not isinstance(raw_value, str) or not raw_value.strip():
+                errors[field] = f"{field.capitalize()} is required."
+            else:
+                values[field] = raw_value.strip()
+
+        raw_category = data.get("category")
+        if isinstance(raw_category, Category):
+            values["category"] = raw_category
+        elif isinstance(raw_category, str) and raw_category.strip():
+            try:
+                values["category"] = Category(raw_category.strip().upper())
+            except ValueError:
+                errors["category"] = "Choose a valid category."
+        else:
+            errors["category"] = "Category is required."
+
+        raw_capacity = data.get("capacity")
+        try:
+            if isinstance(raw_capacity, bool):
+                raise ValueError
+            if isinstance(raw_capacity, int):
+                capacity = raw_capacity
+            elif isinstance(raw_capacity, str):
+                capacity = int(raw_capacity.strip())
+            else:
+                raise ValueError
+        except (TypeError, ValueError):
+            errors["capacity"] = "Capacity must be a positive integer."
+        else:
+            if capacity < 1:
+                errors["capacity"] = "Capacity must be at least 1."
+            else:
+                values["capacity"] = capacity
+
+        if "date" in values:
+            normalized_date = values["date"].replace("T", " ", 1)
+            try:
+                if len(normalized_date) == 10:
+                    parsed_date = date_cls.fromisoformat(normalized_date)
+                    values["date"] = parsed_date.isoformat()
+                else:
+                    parsed_datetime = datetime.fromisoformat(normalized_date)
+                    if parsed_datetime.tzinfo is not None:
+                        raise ValueError
+                    values["date"] = parsed_datetime.strftime(
+                        "%Y-%m-%d %H:%M"
+                    )
+            except ValueError:
+                errors["date"] = "Enter a valid date and time."
+
+        if errors:
+            raise ValidationError(errors)
+        return values
