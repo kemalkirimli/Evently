@@ -1,17 +1,18 @@
 import pytest
-from flask import render_template
+from flask import render_template, url_for
 
 from app.models import EventStatus, Role, User
 
 
 @pytest.fixture
-def organizer_routes(app):
-    # #19 ve #22 route'lari henuz yok, butonlari gormek icin gecici route'lar
-    for action in ("edit", "cancel", "participants", "participants_csv"):
-        app.add_url_rule(
-            f"/test/<int:event_id>/{action}", f"events.{action}",
-            lambda event_id: "", methods=["GET", "POST"],
-        )
+def participant_routes(app):
+    # #22 route'lari gelene kadar linkleri gormek icin gecici route'lar
+    for action in ("participants", "participants_csv"):
+        if f"events.{action}" not in app.view_functions:
+            app.add_url_rule(
+                f"/test/<int:event_id>/{action}", f"events.{action}",
+                lambda event_id: "",
+            )
 
 
 def get_html(client, url):
@@ -82,37 +83,40 @@ def test_organizer_without_events_sees_message(client, users, login_as):
     ))
     login_as(organizer, Role.ORGANIZER)
 
-    assert "Henüz bir etkinliğin yok" in get_html(
-        client, "/organizer/dashboard"
-    )
-
-
-def test_organizer_actions_hidden_until_routes_exist(
-    client, seeded, login_as
-):
-    login_as(seeded.organizer1, Role.ORGANIZER)
     html = get_html(client, "/organizer/dashboard")
 
-    assert "Düzenle" not in html
-    assert "Etkinliği iptal et" not in html
+    assert "Henüz bir etkinliğin yok" in html
+    assert 'href="/organizer/events/new"' in html
 
 
 def test_organizer_actions_only_for_active_events(
-    client, seeded, events, login_as, organizer_routes
+    client, seeded, events, login_as
 ):
     events.set_status(seeded.small_event, EventStatus.CANCELED)
     login_as(seeded.organizer1, Role.ORGANIZER)
     html = get_html(client, "/organizer/dashboard")
 
-    assert f'href="/test/{seeded.python_event}/edit"' in html
-    assert f'action="/test/{seeded.python_event}/cancel"' in html
-    assert f'href="/test/{seeded.small_event}/participants"' in html
-    assert f'href="/test/{seeded.small_event}/edit"' not in html
-    assert f'action="/test/{seeded.small_event}/cancel"' not in html
+    active_url = f"/organizer/events/{seeded.python_event}"
+    canceled_url = f"/organizer/events/{seeded.small_event}"
+    assert f'href="{active_url}/edit"' in html
+    assert f'action="{active_url}/cancel"' in html
+    assert f'href="{canceled_url}/edit"' not in html
+    assert f'action="{canceled_url}/cancel"' not in html
+
+
+def test_organizer_dashboard_links_to_participants_page(
+    app, client, seeded, login_as, participant_routes
+):
+    login_as(seeded.organizer1, Role.ORGANIZER)
+    html = get_html(client, "/organizer/dashboard")
+
+    with app.test_request_context():
+        url = url_for("events.participants", event_id=seeded.python_event)
+    assert f'href="{url}"' in html
 
 
 def test_participants_page_lists_people_and_csv_link(
-    app, seeded, events, regs, organizer_routes
+    app, seeded, events, regs, participant_routes
 ):
     regs.insert(
         seeded.student1, seeded.python_event, ts="2026-05-01 09:30:00"
@@ -123,11 +127,14 @@ def test_participants_page_lists_people_and_csv_link(
             event=events.find_by_id(seeded.python_event),
             participants=regs.find_participants(seeded.python_event),
         )
+        csv_url = url_for(
+            "events.participants_csv", event_id=seeded.python_event
+        )
 
     assert "Student One" in html
     assert "s1@test.com" in html
     assert "01.05.2026 09:30" in html
-    assert f'href="/test/{seeded.python_event}/participants_csv"' in html
+    assert f'href="{csv_url}"' in html
 
 
 def test_participants_page_empty_state(app, seeded, events):

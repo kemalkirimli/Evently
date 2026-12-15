@@ -11,6 +11,9 @@ from ..models import Category, Event, EventStatus
 from ..repositories.event_repository import EventRepository
 from ..repositories.registration_repository import RegistrationRepository
 
+# Very large numbers do not fit in SQLite and crash the insert
+MAX_CAPACITY = 100_000
+
 
 class EventService:
     """Handle event discovery and organizer event management."""
@@ -81,7 +84,7 @@ class EventService:
         event_id: int,
         data: Mapping,
     ) -> Event:
-        """Update an owned event without reducing capacity below its signups."""
+        """Update an owned event; capacity must cover its signups."""
         with self.events.db.transaction() as conn:
             event = self.events.find_by_id(event_id, conn=conn)
             if event is None:
@@ -195,6 +198,10 @@ class EventService:
         else:
             if capacity < 1:
                 errors["capacity"] = "Capacity must be at least 1."
+            elif capacity > MAX_CAPACITY:
+                errors["capacity"] = (
+                    f"Capacity cannot be more than {MAX_CAPACITY}."
+                )
             else:
                 values["capacity"] = capacity
 
