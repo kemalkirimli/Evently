@@ -44,9 +44,6 @@ def test_student_sees_name_and_logout(app, client, page):
 
 
 def test_dashboard_link_matches_role(app, client, page):
-    app.add_url_rule("/dashboard", "dashboard.student", lambda: "")
-    app.add_url_rule("/organizer/dashboard", "dashboard.organizer", lambda: "")
-
     log_in(client, create_user(app, "STUDENT", "student@test.com"))
     html = client.get(page).get_data(as_text=True)
     assert "Kayıtlarım" in html
@@ -58,7 +55,8 @@ def test_dashboard_link_matches_role(app, client, page):
     assert "Kayıtlarım" not in html
 
 
-def test_dashboard_link_hidden_until_route_exists(app, client, page):
+def test_dashboard_link_hidden_without_route(app, client, page, monkeypatch):
+    monkeypatch.delitem(app.view_functions, "dashboard.student")
     log_in(client, create_user(app, "STUDENT", "student@test.com"))
     html = client.get(page).get_data(as_text=True)
 
