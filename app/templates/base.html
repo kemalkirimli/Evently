@@ -28,6 +28,7 @@
                     <span class="nav-user">{{ current_user.name }}</span>
                     {# Cikis POST oldugu icin link degil form #}
                     <form action="{{ url_for('auth.logout') }}" method="post" class="nav-form">
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                         <button type="submit" class="nav-link">Çıkış</button>
                     </form>
                 {% else %}

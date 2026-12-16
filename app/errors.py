@@ -3,6 +3,7 @@ from typing import Mapping, Optional
 from urllib.parse import urlsplit
 
 from flask import flash, redirect, render_template, request, url_for
+from flask_wtf.csrf import CSRFError
 
 
 class EventlyError(Exception, ABC):
@@ -101,6 +102,12 @@ def handle_evently_error(error: EventlyError):
     return redirect(_safe_redirect_target())
 
 
+def handle_csrf_error(error: CSRFError):
+    """Ask the user to retry when a form's security token is not valid."""
+    flash("Your session has expired. Please try again.", "error")
+    return redirect(_safe_redirect_target())
+
+
 def handle_forbidden(error):
     """Show a readable page when the user lacks permission."""
     return render_template(
@@ -122,5 +129,6 @@ def handle_not_found(error):
 def register_error_handlers(app) -> None:
     """Register handlers for domain exceptions and common HTTP errors."""
     app.register_error_handler(EventlyError, handle_evently_error)
+    app.register_error_handler(CSRFError, handle_csrf_error)
     app.register_error_handler(403, handle_forbidden)
     app.register_error_handler(404, handle_not_found)
