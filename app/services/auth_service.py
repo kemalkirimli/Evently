@@ -13,6 +13,10 @@ _EMAIL_PATTERN = re.compile(r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
 _DUPLICATE_EMAIL_MESSAGE = "An account with this email already exists."
 
 
+_MAX_EMAIL_LENGTH = 254
+_MAX_NAME_LENGTH = 100
+
+
 class AuthService:
     """Handle account creation and credential verification."""
 
@@ -87,11 +91,14 @@ class AuthService:
         name = data.get("name")
         if not isinstance(name, str) or not name.strip():
             errors["name"] = "Name is required."
+        elif len(name.strip()) > _MAX_NAME_LENGTH:
+            errors["name"] = "Name is too long."
 
         email = data.get("email")
         if not isinstance(email, str) or not email.strip():
             errors["email"] = "Email is required."
-        elif not _EMAIL_PATTERN.fullmatch(email.strip()):
+        elif (len(email.strip()) > _MAX_EMAIL_LENGTH
+              or not _EMAIL_PATTERN.fullmatch(email.strip())):
             errors["email"] = "Enter a valid email address."
 
         password = data.get("password")
