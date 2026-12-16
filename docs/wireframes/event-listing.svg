@@ -1,0 +1,111 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 860" role="img" aria-labelledby="title">
+    <title id="title">Event listing wireframe: desktop, empty result and mobile</title>
+    <style>
+        text { font: 12px system-ui, "Segoe UI", sans-serif; fill: #333; }
+        .caption { font-size: 14px; font-weight: 600; }
+        .heading { font-size: 18px; font-weight: 700; }
+        .bold { font-weight: 600; }
+        .muted { fill: #666; }
+        .center { text-anchor: middle; }
+        .page { fill: #fff; stroke: #333; }
+        .bar { fill: #e5e5e5; stroke: #333; }
+        .box { fill: #fff; stroke: #777; }
+        .dashed { fill: none; stroke: #777; stroke-dasharray: 4; }
+        .primary { fill: #555; }
+        .on-primary { fill: #fff; }
+    </style>
+    <defs>
+        <g id="card">
+            <rect class="box" width="232" height="212"/>
+            <rect class="bar" x="12" y="12" width="76" height="22"/>
+            <text class="center" x="50" y="27">Kategori</text>
+            <rect class="box" x="96" y="12" width="60" height="22"/>
+            <text class="center" x="126" y="27">Durum</text>
+            <text class="bold" x="12" y="56">Etkinlik başlığı</text>
+            <text class="muted" x="12" y="80">Tarih</text>
+            <text x="96" y="80">gg.aa.yyyy ss:dd</text>
+            <text class="muted" x="12" y="100">Yer</text>
+            <text x="96" y="100">Salon</text>
+            <text class="muted" x="12" y="120">Organizatör</text>
+            <text x="96" y="120">Ad soyad</text>
+            <text class="muted" x="12" y="140">Kalan yer</text>
+            <text x="96" y="140">42 / 50</text>
+            <rect class="box" x="12" y="168" width="110" height="32"/>
+            <text class="center" x="67" y="188">Detayları gör</text>
+        </g>
+    </defs>
+    <rect width="1100" height="860" fill="#fff"/>
+
+    <text class="caption" x="20" y="30">Desktop</text>
+    <g transform="translate(20 44)">
+        <rect class="page" width="760" height="548"/>
+        <rect class="bar" width="760" height="48"/>
+        <text class="heading" x="16" y="30">Evently</text>
+        <text x="560" y="29">Etkinlikler</text>
+        <text x="650" y="29">Giriş</text>
+        <text x="705" y="29">Kayıt</text>
+
+        <text class="heading" x="16" y="84">Etkinlikler</text>
+
+        <rect class="box" x="16" y="100" width="728" height="80"/>
+        <text x="28" y="122">Ara</text>
+        <rect class="box" x="28" y="130" width="270" height="32"/>
+        <text class="muted" x="38" y="150">Başlık veya açıklama</text>
+        <text x="314" y="122">Kategori</text>
+        <rect class="box" x="314" y="130" width="150" height="32"/>
+        <text x="324" y="150">Tümü ▾</text>
+        <text x="480" y="122">Tarih</text>
+        <rect class="box" x="480" y="130" width="150" height="32"/>
+        <text class="muted" x="490" y="150">gg.aa.yyyy</text>
+        <rect class="primary" x="646" y="130" width="86" height="32"/>
+        <text class="on-primary center" x="689" y="150">Filtrele</text>
+
+        <text class="muted" x="16" y="206">3 etkinlik bulundu.</text>
+        <use href="#card" x="16" y="220"/>
+        <use href="#card" x="264" y="220"/>
+        <use href="#card" x="512" y="220"/>
+
+        <rect class="bar" y="500" width="760" height="48"/>
+        <text x="16" y="528">Evently · Kampüs etkinlik platformu</text>
+    </g>
+
+    <text class="caption" x="20" y="632">No results (replaces the cards)</text>
+    <g transform="translate(20 646)">
+        <rect class="dashed" width="760" height="120"/>
+        <text class="center" x="380" y="44">Aramana uyan etkinlik bulunamadı. Filtreleri değiştirip tekrar dene.</text>
+        <rect class="box" x="310" y="66" width="140" height="32"/>
+        <text class="center" x="380" y="86">Filtreleri temizle</text>
+    </g>
+
+    <text class="caption" x="816" y="30">Mobile</text>
+    <g transform="translate(816 44)">
+        <rect class="page" width="264" height="796"/>
+        <rect class="bar" width="264" height="72"/>
+        <text class="heading" x="16" y="30">Evently</text>
+        <text x="16" y="56">Etkinlikler</text>
+        <text x="100" y="56">Giriş</text>
+        <text x="150" y="56">Kayıt</text>
+
+        <text class="heading" x="16" y="106">Etkinlikler</text>
+
+        <rect class="box" x="16" y="122" width="232" height="238"/>
+        <text x="28" y="144">Ara</text>
+        <rect class="box" x="28" y="152" width="208" height="32"/>
+        <text x="28" y="206">Kategori</text>
+        <rect class="box" x="28" y="214" width="208" height="32"/>
+        <text x="38" y="234">Tümü ▾</text>
+        <text x="28" y="268">Tarih</text>
+        <rect class="box" x="28" y="276" width="208" height="32"/>
+        <text class="muted" x="38" y="296">gg.aa.yyyy</text>
+        <rect class="primary" x="28" y="318" width="86" height="32"/>
+        <text class="on-primary center" x="71" y="338">Filtrele</text>
+
+        <text class="muted" x="16" y="386">3 etkinlik bulundu.</text>
+        <use href="#card" x="16" y="400"/>
+        <rect class="dashed" x="16" y="628" width="232" height="96"/>
+        <text class="muted center" x="132" y="680">More cards below</text>
+
+        <rect class="bar" y="748" width="264" height="48"/>
+        <text x="16" y="776">Evently · Kampüs etkinlik platformu</text>
+    </g>
+</svg>
