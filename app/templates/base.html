@@ -9,12 +9,9 @@
 <body>
     <a href="#main" class="skip-link">İçeriğe geç</a>
 
-    {# Route henuz yoksa link gosterilmez, boylece url_for hata vermez. #}
     {% macro nav_link(endpoint, label) %}
-        {% if has_endpoint(endpoint) %}
-            <a href="{{ url_for(endpoint) }}"
-               class="nav-link"{% if request.endpoint == endpoint %} aria-current="page"{% endif %}>{{ label }}</a>
-        {% endif %}
+        <a href="{{ url_for(endpoint) }}"
+           class="nav-link"{% if request.endpoint == endpoint %} aria-current="page"{% endif %}>{{ label }}</a>
     {% endmacro %}
 
     <header class="site-header">

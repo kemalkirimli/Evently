@@ -8,7 +8,7 @@
 
 <div class="page-head">
     <h1>Katılımcılar: {{ event.title }}</h1>
-    {% if participants and has_endpoint('events.participants_csv') %}
+    {% if participants %}
         <a href="{{ url_for('events.participants_csv', event_id=event.event_id) }}" class="btn btn-secondary">CSV indir</a>
     {% endif %}
 </div>

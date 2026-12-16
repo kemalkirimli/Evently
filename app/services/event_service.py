@@ -178,13 +178,20 @@ class EventService:
         writer.writerow(("name", "email", "registration_time"))
         writer.writerows(
             (
-                participant["name"],
-                participant["email"],
+                self._escape_formula(participant["name"]),
+                self._escape_formula(participant["email"]),
                 participant["registration_time"],
             )
             for participant in participants
         )
         return output.getvalue()
+
+    @staticmethod
+    def _escape_formula(value: str) -> str:
+        # Spreadsheet apps run cells that start with these as formulas.
+        if value.startswith(("=", "+", "-", "@")):
+            return f"'{value}"
+        return value
 
     @staticmethod
     def _normalize_text_filter(value: Optional[str]) -> Optional[str]:

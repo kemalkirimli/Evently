@@ -38,7 +38,7 @@
             <p class="muted">Bu etkinliğe kayıtlısın.</p>
         {% elif not current_user %}
             <a href="{{ url_for('auth.login', next=request.path) }}" class="btn btn-secondary">Kayıt olmak için giriş yap</a>
-        {% elif current_user.is_student() and has_endpoint('registrations.register') %}
+        {% elif current_user.is_student() %}
             <form method="post" action="{{ url_for('registrations.register', event_id=event.event_id) }}">
                 <button type="submit" class="btn btn-primary">Kayıt ol</button>
             </form>

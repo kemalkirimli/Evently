@@ -228,8 +228,9 @@ def participants_csv(event_id: int):
     except PermissionDeniedError as error:
         abort(error.http_status)
 
+    # Excel needs the BOM to read Turkish characters as UTF-8.
     return Response(
-        csv_content,
+        "\ufeff" + csv_content,
         mimetype="text/csv",
         headers={
             "Content-Disposition": (
