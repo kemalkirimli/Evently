@@ -1,0 +1,96 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 800" role="img" aria-labelledby="title">
+    <title id="title">Event detail wireframe: desktop, action area states and mobile</title>
+    <style>
+        text { font: 12px system-ui, "Segoe UI", sans-serif; fill: #333; }
+        .caption { font-size: 14px; font-weight: 600; }
+        .heading { font-size: 18px; font-weight: 700; }
+        .bold { font-weight: 600; }
+        .muted { fill: #666; }
+        .center { text-anchor: middle; }
+        .page { fill: #fff; stroke: #333; }
+        .bar { fill: #e5e5e5; stroke: #333; }
+        .box { fill: #fff; stroke: #777; }
+        .dashed { fill: none; stroke: #777; stroke-dasharray: 4; }
+        .primary { fill: #555; }
+        .on-primary { fill: #fff; }
+    </style>
+    <defs>
+        <g id="event">
+            <rect class="bar" width="76" height="22"/>
+            <text class="center" x="38" y="15">Kategori</text>
+            <rect class="box" x="84" width="60" height="22"/>
+            <text class="center" x="114" y="15">Durum</text>
+            <text class="heading" y="54">Etkinlik başlığı</text>
+            <text class="muted" y="84">Tarih</text>
+            <text x="110" y="84">gg.aa.yyyy ss:dd</text>
+            <text class="muted" y="106">Yer</text>
+            <text x="110" y="106">Salon</text>
+            <text class="muted" y="128">Organizatör</text>
+            <text x="110" y="128">Ad soyad</text>
+            <text class="muted" y="150">Toplam kapasite</text>
+            <text x="110" y="150">50</text>
+            <text class="muted" y="172">Kalan yer</text>
+            <text x="110" y="172">42</text>
+            <text class="heading" y="212">Açıklama</text>
+            <text y="236">Etkinliğin açıklama metni.</text>
+            <rect class="primary" y="262" width="90" height="32"/>
+            <text class="on-primary center" x="45" y="282">Kayıt ol</text>
+        </g>
+    </defs>
+    <rect width="1100" height="800" fill="#fff"/>
+
+    <text class="caption" x="20" y="30">Desktop</text>
+    <g transform="translate(20 44)">
+        <rect class="page" width="760" height="488"/>
+        <rect class="bar" width="760" height="48"/>
+        <text class="heading" x="16" y="30">Evently</text>
+        <text x="490" y="29">Etkinlikler</text>
+        <text x="570" y="29">Kayıtlarım</text>
+        <text class="muted" x="645" y="29">Ad soyad</text>
+        <text x="712" y="29">Çıkış</text>
+
+        <text x="16" y="78">← Tüm etkinlikler</text>
+        <rect class="box" x="16" y="94" width="560" height="326"/>
+        <use href="#event" x="32" y="110"/>
+
+        <rect class="bar" y="440" width="760" height="48"/>
+        <text x="16" y="468">Evently · Kampüs etkinlik platformu</text>
+    </g>
+
+    <text class="caption" x="20" y="572">Action area by visitor and event state</text>
+    <g transform="translate(20 586)">
+        <rect class="dashed" width="760" height="190"/>
+        <text class="bold" x="16" y="30">Student, seats available</text>
+        <rect class="primary" x="300" y="12" width="90" height="28"/>
+        <text class="on-primary center" x="345" y="30">Kayıt ol</text>
+        <text class="bold" x="16" y="62">Guest, seats available</text>
+        <rect class="box" x="300" y="44" width="180" height="28"/>
+        <text class="center" x="390" y="62">Kayıt olmak için giriş yap</text>
+        <text class="bold" x="16" y="92">Student, already registered</text>
+        <text x="300" y="92">Bu etkinliğe kayıtlısın.</text>
+        <text class="bold" x="16" y="118">Full event</text>
+        <text x="300" y="118">Bu etkinlikte boş yer kalmadı.</text>
+        <text class="bold" x="16" y="144">Canceled or completed event</text>
+        <text x="300" y="144">Bu etkinliğe artık kayıt olunamaz.</text>
+        <text class="bold" x="16" y="170">Organizer</text>
+        <text class="muted" x="300" y="170">No button</text>
+    </g>
+
+    <text class="caption" x="816" y="30">Mobile</text>
+    <g transform="translate(816 44)">
+        <rect class="page" width="264" height="536"/>
+        <rect class="bar" width="264" height="72"/>
+        <text class="heading" x="16" y="30">Evently</text>
+        <text x="16" y="56">Etkinlikler</text>
+        <text x="88" y="56">Kayıtlarım</text>
+        <text class="muted" x="160" y="56">Ad soyad</text>
+        <text x="224" y="56">Çıkış</text>
+
+        <text x="16" y="102">← Tüm etkinlikler</text>
+        <rect class="box" x="16" y="118" width="232" height="326"/>
+        <use href="#event" x="32" y="134"/>
+
+        <rect class="bar" y="488" width="264" height="48"/>
+        <text x="16" y="516">Evently · Kampüs etkinlik platformu</text>
+    </g>
+</svg>
