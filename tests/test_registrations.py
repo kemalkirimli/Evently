@@ -8,7 +8,7 @@ from app.errors import (
     EventNotActiveError,
     NotFoundError,
 )
-from app.models import EventStatus, Role
+from app.models import Category, Event, EventStatus, Role
 from app.services.registration_service import RegistrationService
 
 
@@ -172,3 +172,22 @@ def test_cancel_route_hides_other_students_registration(
     assert response.location == "/"
     assert ("error", "Registration not found.") in get_flashes(client)
     assert regs.find_by_id(registration_id) is not None
+
+
+def test_register_decreases_remaining_seats(
+        registration_service, events, seeded):
+    before = events.find_by_id(seeded.python_event).remaining_seats()
+    registration_service.register(seeded.student1, seeded.python_event)
+    after = events.find_by_id(seeded.python_event).remaining_seats()
+    assert after == before - 1
+
+
+def test_register_rejects_past_event(
+        registration_service, events, regs, seeded):
+    past_id = events.insert(Event(
+        title="Eski", description="d", category=Category.SOCIAL,
+        date="2020-01-01 10:00", location="L", capacity=5,
+        organizer_id=seeded.organizer1))
+    with pytest.raises(EventNotActiveError):
+        registration_service.register(seeded.student1, past_id)
+    assert regs.count_by_event(past_id) == 0
