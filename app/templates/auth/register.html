@@ -8,6 +8,7 @@
     <h1>Kayıt ol</h1>
 
     <form method="post" action="{{ url_for('auth.register') }}" class="form">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
         {{ field('name', 'Ad soyad', value=form_data.get('name', ''), error=errors.get('name'), autocomplete='name') }}
         {{ field('email', 'E-posta', type='email', value=form_data.get('email', ''), error=errors.get('email'), autocomplete='email') }}
         {{ field('password', 'Şifre', type='password', error=errors.get('password'), autocomplete='new-password', minlength=8) }}

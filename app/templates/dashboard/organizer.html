@@ -51,6 +51,7 @@
                         </a>
                         <form method="post" action="{{ url_for('events.cancel', event_id=event.event_id) }}"
                               onsubmit="return confirm('Etkinlik iptal edilsin mi?')">
+                            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                             <button type="submit" class="btn btn-danger">
                                 Etkinliği iptal et<span class="visually-hidden">: {{ event.title }}</span>
                             </button>

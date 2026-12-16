@@ -8,6 +8,7 @@
     <h1>Giriş yap</h1>
 
     <form method="post" action="{{ url_for('auth.login') }}" class="form">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
         {% if next_url %}
             <input type="hidden" name="next" value="{{ next_url }}">
         {% endif %}

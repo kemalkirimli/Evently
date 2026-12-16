@@ -40,6 +40,7 @@
             <a href="{{ url_for('auth.login', next=request.path) }}" class="btn btn-secondary">Kayıt olmak için giriş yap</a>
         {% elif current_user.is_student() %}
             <form method="post" action="{{ url_for('registrations.register', event_id=event.event_id) }}">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                 <button type="submit" class="btn btn-primary">Kayıt ol</button>
             </form>
         {% endif %}
