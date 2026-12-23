@@ -1,0 +1,12 @@
+<svg class="art" viewBox="0 0 320 140" aria-hidden="true" focusable="false">
+    <rect class="art-bg" width="320" height="140"/>
+    <path class="art-ground" d="M60 118H260"/>
+    <rect class="art-line art-fill" x="92" y="36" width="88" height="50" rx="14"/>
+    <path class="art-line art-fill" d="M110 85L104 102L128 85"/>
+    <circle class="art-accent" cx="120" cy="61" r="4"/>
+    <circle class="art-accent" cx="136" cy="61" r="4"/>
+    <circle class="art-accent" cx="152" cy="61" r="4"/>
+    <rect class="art-line art-fill" x="150" y="60" width="80" height="44" rx="14"/>
+    <path class="art-line art-fill" d="M212 103L220 114L196 103"/>
+    <path class="art-line" d="M166 77H214M166 89H198"/>
+</svg>

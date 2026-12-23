@@ -1,0 +1,7 @@
+<svg class="art" viewBox="0 0 320 140" aria-hidden="true" focusable="false">
+    <rect class="art-bg" width="320" height="140"/>
+    <path class="art-ground" d="M60 118H260"/>
+    <path class="art-line" d="M84 64H106M78 78H102M86 92H106"/>
+    <circle class="art-line art-accent" cx="160" cy="76" r="36"/>
+    <path class="art-line" d="M124 76H196M160 40V112M136 49Q152 76 136 103M184 49Q168 76 184 103"/>
+</svg>

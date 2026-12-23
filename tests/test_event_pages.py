@@ -1,3 +1,4 @@
+import re
 from datetime import date, timedelta
 
 import pytest
@@ -65,6 +66,19 @@ def test_listing_shows_event_card(db, organizer, client):
     assert "Teknoloji" in html
     assert f"{date.fromisoformat(NEXT_WEEK):%d.%m.%Y} 14:00" in html
     assert "30 / 30" in html
+
+
+def test_each_category_card_has_its_own_drawing(db, organizer, client):
+    for category in Category:
+        event = add_event(db, organizer, title=category.value)
+        event.category = category
+        EventRepository(db).update(event)
+    html = client.get("/").get_data(as_text=True)
+
+    drawings = re.findall(r'<svg class="art".*?</svg>', html, flags=re.S)
+    assert len(drawings) == len(Category)
+    assert len(set(drawings)) == len(Category)
+    assert all('aria-hidden="true"' in drawing for drawing in drawings)
 
 
 def test_listing_keeps_search_values(client):
