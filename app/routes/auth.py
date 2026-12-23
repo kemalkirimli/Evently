@@ -4,6 +4,7 @@ from flask import (
     Blueprint,
     current_app,
     flash,
+    g,
     redirect,
     render_template,
     request,
@@ -21,24 +22,30 @@ from app.services.auth_service import AuthService
 bp = Blueprint("auth", __name__)
 
 
-def _auth_service() -> AuthService:
+def _users() -> UserRepository:
     database = current_app.extensions.get("evently_db")
     if database is None:
         database = Database(current_app.config["DATABASE"])
-    return AuthService(UserRepository(database))
+    return UserRepository(database)
+
+
+def _auth_service() -> AuthService:
+    return AuthService(_users())
+
+
+@bp.before_app_request
+def load_current_user():
+    """Load the logged-in user and drop sessions whose user is gone."""
+    user_id = session.get("user_id")
+    g.current_user = None if user_id is None else _users().find_by_id(user_id)
+    # The account can disappear, e.g. when seed.py resets the database.
+    if user_id is not None and g.current_user is None:
+        session.clear()
 
 
 @bp.app_context_processor
 def inject_current_user():
-    user_id = session.get("user_id")
-    if user_id is None:
-        return {"current_user": None}
-
-    database = current_app.extensions.get("evently_db")
-    if database is None:
-        database = Database(current_app.config["DATABASE"])
-    user = UserRepository(database).find_by_id(user_id)
-    return {"current_user": user}
+    return {"current_user": g.get("current_user")}
 
 
 def _safe_next_url(candidate):
