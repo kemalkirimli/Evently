@@ -29,6 +29,9 @@
 
 {% macro event_card(event) %}
     <article class="card">
+        <div class="card-art">
+            {% include 'events/art/' ~ event.category.value | lower ~ '.svg' %}
+        </div>
         <div class="card-tags">
             <span class="tag">{{ category_label(event.category) }}</span>
             {{ status_badge(event) }}

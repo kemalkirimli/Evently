@@ -468,6 +468,48 @@ textarea:focus-visible {
     background: var(--color-surface);
 }
 
+/* Kategori cizimi kartin kenarlarina kadar uzanir */
+.card-art {
+    margin: calc(-1 * var(--space-3)) calc(-1 * var(--space-3)) 0;
+    border-radius: var(--radius) var(--radius) 0 0;
+    overflow: hidden;
+}
+
+.art {
+    display: block;
+    width: 100%;
+    height: auto;
+}
+
+.art-bg {
+    fill: var(--color-info-bg);
+}
+
+.art-ground {
+    stroke: var(--color-border);
+    stroke-width: 2;
+}
+
+.art-line {
+    fill: none;
+    stroke: var(--color-navy);
+    stroke-width: 3;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+.art-fill {
+    fill: var(--color-surface);
+}
+
+.art-accent {
+    fill: var(--color-primary);
+}
+
+.art-accent-line {
+    stroke: var(--color-primary);
+}
+
 .card .btn {
     align-self: flex-start;
     margin-top: auto;

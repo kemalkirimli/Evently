@@ -1,0 +1,8 @@
+<svg class="art" viewBox="0 0 320 140" aria-hidden="true" focusable="false">
+    <rect class="art-bg" width="320" height="140"/>
+    <path class="art-ground" d="M60 118H260"/>
+    <path class="art-line" d="M142 58V48Q142 42 148 42H172Q178 42 178 48V58"/>
+    <rect class="art-line art-fill" x="110" y="58" width="100" height="56" rx="8"/>
+    <path class="art-line" d="M110 80H210"/>
+    <rect class="art-accent" x="152" y="74" width="16" height="12" rx="2"/>
+</svg>
